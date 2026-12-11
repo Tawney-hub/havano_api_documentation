@@ -175,6 +175,70 @@
         ]
       }
     },
+    "/api/method/saas_api.www.api.get_users": {
+      "get": {
+        "tags": [
+          "2. Pulls (Server -> POS)"
+        ],
+        "summary": "Pull POS Users / Cashiers",
+        "description": "Called by `services/user_sync_service.py` in Backoffice (SaaS) mode.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": [
+                    {
+                      "name": "cashier@company.co.zw",
+                      "full_name": "Cashier 1",
+                      "role": "Cashier"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "FrappeTokenAuth": []
+          }
+        ]
+      }
+    },
+    "/api/method/saas_api.www.api.get_account": {
+      "get": {
+        "tags": [
+          "2. Pulls (Server -> POS)"
+        ],
+        "summary": "Pull GL Accounts",
+        "description": "Called by `services/sync_service.py` in Backoffice (SaaS) mode.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": [
+                    {
+                      "name": "Cash USD - AT",
+                      "account_currency": "USD",
+                      "account_type": "Cash"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "FrappeTokenAuth": []
+          }
+        ]
+      }
+    },
     "/api/method/saas_api.www.api.get_modes_of_payment": {
       "get": {
         "tags": [
@@ -364,8 +428,8 @@
         "tags": [
           "3. Uploads (POS -> Server)"
         ],
-        "summary": "Upload Sales Invoice (or Credit Note Return)",
-        "description": "Called by `services/pos_upload_service.py` (Sales) and `services/credit_note_sync_service.py` (Credit Notes).\n\n**Where `company_defaults` fields are inserted in the payload:**\n- Header `Authorization` <- `token <api_key>:<api_secret>`\n- Header `Idempotency-Key` <- `pos_sale_<invoice_no>_0`\n- `company` <- `server_company`\n- `set_warehouse` & `items[].warehouse` <- `server_warehouse`\n- `cost_center` & `items[].cost_center` <- `server_cost_center`\n- `currency` <- `server_company_currency`\n- `customer` <- selected customer or `server_default_customer`",
+        "summary": "Upload Sales Invoice",
+        "description": "Called by `services/pos_upload_service.py`.\n\n**Where `company_defaults` fields are inserted in the payload:**\n- Header `Authorization` <- `token <api_key>:<api_secret>`\n- Header `Idempotency-Key` <- `pos_sale_<invoice_no>_0`\n- `company` <- `server_company`\n- `set_warehouse` & `items[].warehouse` <- `server_warehouse`\n- `cost_center` & `items[].cost_center` <- `server_cost_center`\n- `currency` <- `server_company_currency`\n- `customer` <- selected customer or `server_default_customer`",
         "responses": {
           "200": {
             "description": "Success",
@@ -391,57 +455,82 @@
           "required": true,
           "content": {
             "application/json": {
-              "examples": {
-                "Sales Invoice": {
-                  "summary": "Standard Sales Invoice",
-                  "value": {
-                    "doctype": "Sales Invoice",
-                    "company": "Havano",
-                    "customer": "Cash Customer",
-                    "posting_date": "2026-12-11",
-                    "currency": "USD",
-                    "conversion_rate": 1.0,
-                    "set_warehouse": "Main - H",
-                    "cost_center": "Main - H",
-                    "update_stock": 1,
-                    "is_pos": 0,
-                    "docstatus": 1,
-                    "items": [
-                      {
-                        "item_code": "2002",
-                        "qty": 2,
-                        "rate": 3.5,
-                        "warehouse": "Main - H",
-                        "cost_center": "Main - H"
-                      }
-                    ]
+              "example": {
+                "doctype": "Sales Invoice",
+                "company": "Havano",
+                "customer": "Cash Customer",
+                "posting_date": "2026-12-11",
+                "currency": "USD",
+                "conversion_rate": 1.0,
+                "set_warehouse": "Main - H",
+                "cost_center": "Main - H",
+                "update_stock": 1,
+                "is_pos": 0,
+                "docstatus": 1,
+                "items": [
+                  {
+                    "item_code": "2002",
+                    "qty": 2,
+                    "rate": 3.5,
+                    "warehouse": "Main - H",
+                    "cost_center": "Main - H"
                   }
-                },
-                "Credit Note (Return)": {
-                  "summary": "Credit Note / Return (is_return: 1)",
-                  "value": {
-                    "doctype": "Sales Invoice",
-                    "is_return": 1,
-                    "return_against": "ACC-SINV-2026-00001",
-                    "company": "Havano",
-                    "customer": "Cash Customer",
-                    "posting_date": "2026-12-11",
-                    "currency": "USD",
-                    "set_warehouse": "Main - H",
-                    "cost_center": "Main - H",
-                    "update_stock": 1,
-                    "docstatus": 1,
-                    "items": [
-                      {
-                        "item_code": "2002",
-                        "qty": -1,
-                        "rate": 3.5,
-                        "warehouse": "Main - H",
-                        "cost_center": "Main - H"
-                      }
-                    ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/saas_api.www.api.create_invoice": {
+      "post": {
+        "tags": [
+          "3. Uploads (POS -> Server)"
+        ],
+        "summary": "Upload Credit Note (Return)",
+        "description": "Called by `services/credit_note_sync_service.py` in Backoffice (SaaS) mode.\n\n**Where `company_defaults` fields are inserted:**\n- Header `Authorization` <- `token <api_key>:<api_secret>`\n- `company` <- `server_company`, `set_warehouse` <- `server_warehouse`, `cost_center` <- `server_cost_center`, `currency` <- `server_company_currency`",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": {
+                    "name": "ACC-SINV-RET-2026-00001",
+                    "is_return": 1
                   }
                 }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "FrappeTokenAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "is_return": 1,
+                "return_against": "ACC-SINV-2026-00001",
+                "company": "Havano",
+                "customer": "Cash Customer",
+                "posting_date": "2026-12-11",
+                "currency": "USD",
+                "set_warehouse": "Main - H",
+                "cost_center": "Main - H",
+                "update_stock": 1,
+                "items": [
+                  {
+                    "item_code": "2002",
+                    "qty": -1,
+                    "rate": 3.5,
+                    "warehouse": "Main - H"
+                  }
+                ]
               }
             }
           }

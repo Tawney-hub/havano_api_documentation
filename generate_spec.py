@@ -241,12 +241,38 @@ add_op(
 )
 
 add_op(
+    "/api/method/saas_api.www.api.get_users",
+    "GET",
+    "2. Pulls (Server -> POS)",
+    "Pull POS Users / Cashiers",
+    (
+        "Called by `services/user_sync_service.py` in Backoffice (SaaS) mode.\n\n"
+        "**From `company_defaults`:**\n"
+        "- Header `Authorization: token <api_key>:<api_secret>`"
+    ),
+    resp_example={"message": [{"name": "cashier@company.co.zw", "full_name": "Cashier 1", "role": "Cashier"}]},
+)
+
+add_op(
     "/api/method/havano_pos_integration.api.get_account",
     "GET",
     "2. Pulls (Server -> POS)",
     "Pull GL Accounts",
     (
         "Called by `services/sync_service.py`.\n\n"
+        "**From `company_defaults`:**\n"
+        "- Header `Authorization: token <api_key>:<api_secret>`"
+    ),
+    resp_example={"message": [{"name": "Cash USD - AT", "account_currency": "USD", "account_type": "Cash"}]},
+)
+
+add_op(
+    "/api/method/saas_api.www.api.get_account",
+    "GET",
+    "2. Pulls (Server -> POS)",
+    "Pull GL Accounts",
+    (
+        "Called by `services/sync_service.py` in Backoffice (SaaS) mode.\n\n"
         "**From `company_defaults`:**\n"
         "- Header `Authorization: token <api_key>:<api_secret>`"
     ),
@@ -344,9 +370,9 @@ add_op(
     "/api/resource/Sales%20Invoice",
     "POST",
     "3. Uploads (POS -> Server)",
-    "Upload Sales Invoice (or Credit Note Return)",
+    "Upload Sales Invoice",
     (
-        "Called by `services/pos_upload_service.py` (Sales) and `services/credit_note_sync_service.py` (Credit Notes).\n\n"
+        "Called by `services/pos_upload_service.py`.\n\n"
         "**Where `company_defaults` fields are inserted in the payload:**\n"
         "- Header `Authorization` <- `token <api_key>:<api_secret>`\n"
         "- Header `Idempotency-Key` <- `pos_sale_<invoice_no>_0`\n"
@@ -357,60 +383,90 @@ add_op(
         "- `customer` <- selected customer or `server_default_customer`"
     ),
     body_examples={
-        "__multi__": {
-            "Sales Invoice": {
-                "summary": "Standard Sales Invoice",
-                "value": {
-                    "doctype": "Sales Invoice",
-                    "company": "Havano",
-                    "customer": "Cash Customer",
-                    "posting_date": "2026-12-11",
-                    "currency": "USD",
-                    "conversion_rate": 1.0,
-                    "set_warehouse": "Main - H",
-                    "cost_center": "Main - H",
-                    "update_stock": 1,
-                    "is_pos": 0,
-                    "docstatus": 1,
-                    "items": [
-                        {
-                            "item_code": "2002",
-                            "qty": 2,
-                            "rate": 3.50,
-                            "warehouse": "Main - H",
-                            "cost_center": "Main - H",
-                        }
-                    ],
-                },
-            },
-            "Credit Note (Return)": {
-                "summary": "Credit Note / Return (is_return: 1)",
-                "value": {
-                    "doctype": "Sales Invoice",
-                    "is_return": 1,
-                    "return_against": "ACC-SINV-2026-00001",
-                    "company": "Havano",
-                    "customer": "Cash Customer",
-                    "posting_date": "2026-12-11",
-                    "currency": "USD",
-                    "set_warehouse": "Main - H",
-                    "cost_center": "Main - H",
-                    "update_stock": 1,
-                    "docstatus": 1,
-                    "items": [
-                        {
-                            "item_code": "2002",
-                            "qty": -1,
-                            "rate": 3.50,
-                            "warehouse": "Main - H",
-                            "cost_center": "Main - H",
-                        }
-                    ],
-                },
-            },
-        }
+        "doctype": "Sales Invoice",
+        "company": "Havano",
+        "customer": "Cash Customer",
+        "posting_date": "2026-12-11",
+        "currency": "USD",
+        "conversion_rate": 1.0,
+        "set_warehouse": "Main - H",
+        "cost_center": "Main - H",
+        "update_stock": 1,
+        "is_pos": 0,
+        "docstatus": 1,
+        "items": [
+            {
+                "item_code": "2002",
+                "qty": 2,
+                "rate": 3.50,
+                "warehouse": "Main - H",
+                "cost_center": "Main - H",
+            }
+        ],
     },
     resp_example={"data": {"name": "ACC-SINV-2026-00001", "docstatus": 1, "grand_total": 7.00}},
+)
+
+add_op(
+    "/api/resource/Sales%20Invoice?is_return=1",
+    "POST",
+    "3. Uploads (POS -> Server)",
+    "Upload Credit Note (Return)",
+    (
+        "Called by `services/credit_note_sync_service.py` in Frappe mode (`POST /api/resource/Sales%20Invoice` with `is_return: 1` and negative item quantities).\n\n"
+        "**Where `company_defaults` fields are inserted:**\n"
+        "- Header `Authorization` <- `token <api_key>:<api_secret>`\n"
+        "- `company` <- `server_company`, `set_warehouse` <- `server_warehouse`, `cost_center` <- `server_cost_center`, `currency` <- `server_company_currency`"
+    ),
+    body_examples={
+        "doctype": "Sales Invoice",
+        "is_return": 1,
+        "return_against": "ACC-SINV-2026-00001",
+        "company": "Havano",
+        "customer": "Cash Customer",
+        "posting_date": "2026-12-11",
+        "currency": "USD",
+        "set_warehouse": "Main - H",
+        "cost_center": "Main - H",
+        "update_stock": 1,
+        "docstatus": 1,
+        "items": [
+            {
+                "item_code": "2002",
+                "qty": -1,
+                "rate": 3.50,
+                "warehouse": "Main - H",
+                "cost_center": "Main - H",
+            }
+        ],
+    },
+    resp_example={"data": {"name": "ACC-SINV-RET-2026-00001", "is_return": 1, "docstatus": 1}},
+)
+
+add_op(
+    "/api/method/saas_api.www.api.create_invoice",
+    "POST",
+    "3. Uploads (POS -> Server)",
+    "Upload Credit Note (Return)",
+    (
+        "Called by `services/credit_note_sync_service.py` in Backoffice (SaaS) mode.\n\n"
+        "**Where `company_defaults` fields are inserted:**\n"
+        "- Header `Authorization` <- `token <api_key>:<api_secret>`\n"
+        "- `company` <- `server_company`, `set_warehouse` <- `server_warehouse`, `cost_center` <- `server_cost_center`, `currency` <- `server_company_currency`"
+    ),
+    body_examples={
+        "is_return": 1,
+        "return_against": "ACC-SINV-2026-00001",
+        "company": "Havano",
+        "customer": "Cash Customer",
+        "posting_date": "2026-12-11",
+        "currency": "USD",
+        "set_warehouse": "Main - H",
+        "cost_center": "Main - H",
+        "update_stock": 1,
+        "items": [{"item_code": "2002", "qty": -1, "rate": 3.50, "warehouse": "Main - H"}],
+    },
+    resp_example={"message": {"name": "ACC-SINV-RET-2026-00001", "is_return": 1}},
 )
 
 add_op(
@@ -517,6 +573,9 @@ import copy
 frappe_only_exclude = {
     "/api/method/saas_api.www.api.get_my_products",
     "/api/method/saas_api.www.api.get_customers",
+    "/api/method/saas_api.www.api.get_users",
+    "/api/method/saas_api.www.api.get_account",
+    "/api/method/saas_api.www.api.create_invoice",
 }
 backoffice_only_exclude = {
     "/api/method/havano_pos_integration.api.get_products",
@@ -524,6 +583,7 @@ backoffice_only_exclude = {
     "/api/method/havano_pos_integration.api.get_users",
     "/api/method/havano_pos_integration.api.get_account",
     "/api/method/erpnext.accounts.party.get_party_account",
+    "/api/resource/Sales%20Invoice?is_return=1",
     "/api/resource/Payment%20Entry",
 }
 

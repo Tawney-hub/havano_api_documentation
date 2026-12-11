@@ -211,6 +211,47 @@
     }
     .map-card .arrow { color: #10b981; font-weight: 700; margin: 0 0.25rem; }
 
+    /* Collapsible Sample Code Drawer */
+    details.code-acc {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 5px;
+      margin-top: 0.45rem;
+      overflow: hidden;
+    }
+    details.code-acc summary {
+      cursor: pointer;
+      padding: 0.45rem 0.7rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    details.code-acc summary:hover { background: #1e293b; }
+    details.code-acc pre {
+      background: #020617;
+      color: #e2e8f0;
+      padding: 0.7rem 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      border-top: 1px solid #1f2937;
+      margin: 0;
+    }
+    .copy-mini {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .copy-mini:hover { background: #334155; color: #fff; }
+
     /* Tag Filter Bar */
     .tags-bar {
       background: #1e293b;
@@ -342,6 +383,7 @@
     </div>
 
     <div class="actions">
+      <button class="btn btn-dark" onclick="toggleSampleCode()">Sample Code</button>
       <button class="btn btn-dark" onclick="toggleMapping()">Payload Mapping</button>
       <button class="btn btn-primary" id="authBtn" onclick="openAuthModal()">Authorize</button>
       <a href="openapi.json" download="openapi.json" class="btn btn-dark">JSON</a>
@@ -411,6 +453,51 @@
           <div style="color:#94a3b8;">Default walk-in customer (e.g. <code>Cash Customer</code>) when no specific customer is selected.</div>
         </div>
       </div>
+    </div>
+
+    <!-- Collapsible Sample Integration Code (Auto-filled with live host & company_defaults) -->
+    <div class="mapping-panel" id="sampleCodePanel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div style="color:#f8fafc; font-weight:600;">
+          Ready-to-Use Integration Functions (click any block to expand — live values auto-filled):
+        </div>
+        <div style="display:flex; gap:0.35rem;">
+          <button class="tag-btn active" id="langPyBtn" onclick="setSampleLang('python')">Python</button>
+          <button class="tag-btn" id="langJsBtn" onclick="setSampleLang('js')">JavaScript / Node</button>
+        </div>
+      </div>
+
+      <details class="code-acc" open>
+        <summary>
+          <span>1. Login &amp; Auto-Capture <code>api_key</code>, <code>api_secret</code> &amp; <code>company_defaults</code></span>
+          <button class="copy-mini" onclick="event.preventDefault(); copySnippet('codeLogin')">Copy</button>
+        </summary>
+        <pre id="codeLogin"></pre>
+      </details>
+
+      <details class="code-acc">
+        <summary>
+          <span>2. Pull Products &amp; Customers (Server &rarr; POS)</span>
+          <button class="copy-mini" onclick="event.preventDefault(); copySnippet('codePull')">Copy</button>
+        </summary>
+        <pre id="codePull"></pre>
+      </details>
+
+      <details class="code-acc">
+        <summary>
+          <span>3. Send Sales Invoice (with <code>company_defaults</code> &amp; <code>Idempotency-Key</code>)</span>
+          <button class="copy-mini" onclick="event.preventDefault(); copySnippet('codeSale')">Copy</button>
+        </summary>
+        <pre id="codeSale"></pre>
+      </details>
+
+      <details class="code-acc">
+        <summary>
+          <span>4. Send Credit Note (Return) &amp; Payment Entry</span>
+          <button class="copy-mini" onclick="event.preventDefault(); copySnippet('codeCnPay')">Copy</button>
+        </summary>
+        <pre id="codeCnPay"></pre>
+      </details>
     </div>
   </section>
 
@@ -485,6 +572,231 @@
       document.getElementById('mappingPanel').classList.toggle('open');
     }
 
+    let sampleLang = 'python';
+    function toggleSampleCode() {
+      const p = document.getElementById('sampleCodePanel');
+      p.classList.toggle('open');
+      if (p.classList.contains('open')) renderSampleCode();
+    }
+
+    function setSampleLang(lang) {
+      sampleLang = lang;
+      document.getElementById('langPyBtn').classList.toggle('active', lang === 'python');
+      document.getElementById('langJsBtn').classList.toggle('active', lang === 'js');
+      renderSampleCode();
+    }
+
+    function copySnippet(id) {
+      const txt = document.getElementById(id)?.textContent || '';
+      navigator.clipboard.writeText(txt).then(() => showToast('Code copied to clipboard!'));
+    }
+
+    function renderSampleCode() {
+      const s = loadSession();
+      const host = getTargetBaseUrl();
+      const mode = document.getElementById('serverModeSelect').value;
+      const co = s.company || 'Acme Trading Pvt Ltd';
+      const wh = s.warehouse || 'Main Store - AT';
+      const cc = s.cost_center || 'Main - AT';
+      const cur = s.currency || 'USD';
+      const cust = s.default_customer || 'Cash Customer';
+      const prodEp = mode === 'backoffice'
+        ? '/api/method/saas_api.www.api.get_my_products'
+        : '/api/method/havano_pos_integration.api.get_products';
+      const custEp = mode === 'backoffice'
+        ? '/api/method/saas_api.www.api.get_customers'
+        : '/api/method/havano_pos_integration.api.get_customers';
+
+      if (sampleLang === 'python') {
+        document.getElementById('codeLogin').textContent =
+`import requests
+
+HOST = "${host}"
+
+def login_and_capture(usr, pwd):
+    r = requests.post(f"{HOST}/api/method/saas_api.www.api.login",
+                      json={"usr": usr, "pwd": pwd, "timezone": "Africa/Harare"})
+    r.raise_for_status()
+    data = r.json()
+    msg  = data.get("message") if isinstance(data.get("message"), dict) else {}
+    user = data.get("user") or msg.get("user") or {}
+
+    # Auto-capture api_key + api_secret (works for token_string, api_key/secret, or token)
+    token_str = data.get("token_string") or msg.get("token_string") or ""
+    if ":" in token_str:
+        api_key, api_secret = token_str.split(":", 1)
+    else:
+        api_key    = data.get("api_key") or msg.get("api_key") or data.get("token") or ""
+        api_secret = data.get("api_secret") or msg.get("api_secret") or ""
+
+    # Saved into local company_defaults
+    return {
+        "auth_header": f"token {api_key}:{api_secret}" if api_secret else f"token {api_key}",
+        "company":     user.get("company") or "${co}",
+        "warehouse":   user.get("warehouse") or "${wh}",
+        "cost_center": user.get("cost_center") or "${cc}",
+        "currency":    user.get("currency") or "${cur}",
+        "customer":    user.get("default_customer") or "${cust}",
+    }
+
+defaults = login_and_capture("admin@company.co.zw", "YourPassword")`;
+
+        document.getElementById('codePull').textContent =
+`def pull_products(defaults, page=1, limit=250):
+    headers = {"Authorization": defaults["auth_header"], "Accept": "application/json"}
+    r = requests.get(f"{HOST}${prodEp}", params={"page": page, "limit": limit}, headers=headers)
+    r.raise_for_status()
+    return r.json()
+
+def pull_customers(defaults, page=1, limit=250):
+    headers = {"Authorization": defaults["auth_header"], "Accept": "application/json"}
+    r = requests.get(f"{HOST}${custEp}", params={"page": page, "limit": limit}, headers=headers)
+    r.raise_for_status()
+    return r.json()`;
+
+        document.getElementById('codeSale').textContent =
+`def send_sale(defaults, invoice_no, items):
+    headers = {
+        "Authorization":   defaults["auth_header"],
+        "Content-Type":    "application/json",
+        "Idempotency-Key": f"pos_sale_{invoice_no}_0",
+    }
+    payload = {
+        "doctype":       "Sales Invoice",
+        "company":       defaults["company"],       # <- from company_defaults
+        "customer":      defaults["customer"],      # <- from company_defaults
+        "currency":      defaults["currency"],      # <- from company_defaults
+        "set_warehouse": defaults["warehouse"],     # <- from company_defaults
+        "cost_center":   defaults["cost_center"],   # <- from company_defaults
+        "update_stock":  1,
+        "docstatus":     1,
+        "items": [
+            {
+                "item_code":   it["item_code"],
+                "qty":         it["qty"],
+                "rate":        it["rate"],
+                "warehouse":   defaults["warehouse"],
+                "cost_center": defaults["cost_center"],
+            }
+            for it in items
+        ],
+    }
+    r = requests.post(f"{HOST}/api/resource/Sales%20Invoice", json=payload, headers=headers)
+    r.raise_for_status()
+    return r.json()["data"]["name"]   # e.g. ACC-SINV-2026-00001`;
+
+        document.getElementById('codeCnPay').textContent =
+`def send_credit_note(defaults, original_inv_name, item_code, qty, rate):
+    headers = {"Authorization": defaults["auth_header"], "Content-Type": "application/json"}
+    payload = {
+        "doctype":        "Sales Invoice",
+        "is_return":      1,
+        "return_against": original_inv_name,
+        "company":        defaults["company"],
+        "customer":       defaults["customer"],
+        "currency":       defaults["currency"],
+        "set_warehouse":  defaults["warehouse"],
+        "cost_center":    defaults["cost_center"],
+        "update_stock":   1,
+        "docstatus":      1,
+        "items": [{"item_code": item_code, "qty": -abs(qty), "rate": rate, "warehouse": defaults["warehouse"]}],
+    }
+    return requests.post(f"{HOST}/api/resource/Sales%20Invoice", json=payload, headers=headers).json()
+
+def send_payment_entry(defaults, inv_name, amount, paid_from, paid_to, mode="Cash USD"):
+    headers = {"Authorization": defaults["auth_header"], "Content-Type": "application/json"}
+    payload = {
+        "doctype": "Payment Entry", "payment_type": "Receive",
+        "company": defaults["company"], "cost_center": defaults["cost_center"],
+        "mode_of_payment": mode, "party_type": "Customer", "party": defaults["customer"],
+        "paid_from": paid_from, "paid_to": paid_to,
+        "paid_amount": amount, "received_amount": amount, "docstatus": 1,
+        "references": [{"reference_doctype": "Sales Invoice", "reference_name": inv_name, "allocated_amount": amount}],
+    }
+    return requests.post(f"{HOST}/api/resource/Payment%20Entry", json=payload, headers=headers).json()`;
+      } else {
+        document.getElementById('codeLogin').textContent =
+`const HOST = "${host}";
+
+async function loginAndCapture(usr, pwd) {
+  const res = await fetch(\`\${HOST}/api/method/saas_api.www.api.login\`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ usr, pwd, timezone: "Africa/Harare" }),
+  });
+  const data = await res.json();
+  const msg  = (typeof data.message === "object" && data.message) || {};
+  const user = data.user || msg.user || {};
+  const ts   = data.token_string || msg.token_string || "";
+  const [apiKey, apiSecret] = ts.includes(":")
+    ? ts.split(":")
+    : [data.api_key || msg.api_key || data.token || "", data.api_secret || msg.api_secret || ""];
+
+  return {
+    authHeader: apiSecret ? \`token \${apiKey}:\${apiSecret}\` : \`token \${apiKey}\`,
+    company:    user.company || "${co}",
+    warehouse:  user.warehouse || "${wh}",
+    costCenter: user.cost_center || "${cc}",
+    currency:   user.currency || "${cur}",
+    customer:   user.default_customer || "${cust}",
+  };
+}`;
+
+        document.getElementById('codePull').textContent =
+`async function pullProducts(defaults, page = 1, limit = 250) {
+  const res = await fetch(\`\${HOST}${prodEp}?page=\${page}&limit=\${limit}\`, {
+    headers: { Authorization: defaults.authHeader, Accept: "application/json" },
+  });
+  return res.json();
+}
+
+async function pullCustomers(defaults, page = 1, limit = 250) {
+  const res = await fetch(\`\${HOST}${custEp}?page=\${page}&limit=\${limit}\`, {
+    headers: { Authorization: defaults.authHeader, Accept: "application/json" },
+  });
+  return res.json();
+}`;
+
+        document.getElementById('codeSale').textContent =
+`async function sendSale(defaults, invoiceNo, items) {
+  const res = await fetch(\`\${HOST}/api/resource/Sales%20Invoice\`, {
+    method: "POST",
+    headers: {
+      Authorization:     defaults.authHeader,
+      "Content-Type":    "application/json",
+      "Idempotency-Key": \`pos_sale_\${invoiceNo}_0\`,
+    },
+    body: JSON.stringify({
+      doctype: "Sales Invoice",
+      company: defaults.company, customer: defaults.customer,
+      currency: defaults.currency, set_warehouse: defaults.warehouse,
+      cost_center: defaults.costCenter, update_stock: 1, docstatus: 1,
+      items: items.map(it => ({
+        ...it, warehouse: defaults.warehouse, cost_center: defaults.costCenter,
+      })),
+    }),
+  });
+  return res.json();
+}`;
+
+        document.getElementById('codeCnPay').textContent =
+`async function sendCreditNote(defaults, originalInv, itemCode, qty, rate) {
+  const res = await fetch(\`\${HOST}/api/resource/Sales%20Invoice\`, {
+    method: "POST",
+    headers: { Authorization: defaults.authHeader, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      doctype: "Sales Invoice", is_return: 1, return_against: originalInv,
+      company: defaults.company, customer: defaults.customer, currency: defaults.currency,
+      set_warehouse: defaults.warehouse, cost_center: defaults.costCenter,
+      update_stock: 1, docstatus: 1,
+      items: [{ item_code: itemCode, qty: -Math.abs(qty), rate, warehouse: defaults.warehouse }],
+    }),
+  });
+  return res.json();
+}`;
+      }
+    }
+
     function renderContextPills(s) {
       const authBtn = document.getElementById('authBtn');
       const setPill = (id, label, val) => {
@@ -508,6 +820,9 @@
       } else {
         authBtn.textContent = 'Authorize';
         authBtn.className = 'btn btn-primary';
+      }
+      if (document.getElementById('sampleCodePanel')?.classList.contains('open')) {
+        renderSampleCode();
       }
     }
 

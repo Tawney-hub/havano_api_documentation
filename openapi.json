@@ -1,18 +1,14 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Havano POS \u2014 Frappe / ERPNext Integration API",
+    "title": "Havano POS \u2014 Frappe / ERPNext API",
     "version": "2.0.9",
     "description": "Exact live endpoints used by Havano POS in Frappe mode. Step 1: Call POST /api/method/saas_api.www.api.login to capture api_key, api_secret, and company_defaults (company, warehouse, cost_center, currency). Step 2: All Pull and Upload requests automatically use Authorization: token <api_key>:<api_secret> and inject company_defaults into payloads."
   },
   "servers": [
     {
       "url": "https://erp.havano.pro",
-      "description": "Frappe / ERPNext Server (Default)"
-    },
-    {
-      "url": "https://backoffice.havano.pro",
-      "description": "Havano Backoffice (SaaS)"
+      "description": "Frappe / ERPNext Server"
     }
   ],
   "components": {
@@ -142,53 +138,6 @@
         ]
       }
     },
-    "/api/method/saas_api.www.api.get_my_products": {
-      "get": {
-        "tags": [
-          "2. Pulls (Server -> POS)"
-        ],
-        "summary": "Pull Products (SaaS Backoffice Mode)",
-        "description": "Called by `services/sync_service.py` in **SaaS mode** (`https://backoffice.havano.pro`).\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": {
-                    "products": [],
-                    "total": 0
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "default": 1
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "default": 250
-            }
-          }
-        ]
-      }
-    },
     "/api/method/havano_pos_integration.api.get_customers": {
       "get": {
         "tags": [
@@ -211,52 +160,6 @@
                         "default_currency": "USD"
                       }
                     ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "default": 1
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "default": 250
-            }
-          }
-        ]
-      }
-    },
-    "/api/method/saas_api.www.api.get_customers": {
-      "get": {
-        "tags": [
-          "2. Pulls (Server -> POS)"
-        ],
-        "summary": "Pull Customers (SaaS Backoffice Mode)",
-        "description": "Called by `services/customer_sync_service.py` in **SaaS mode** (`https://backoffice.havano.pro`).\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": {
-                    "customers": []
                   }
                 }
               }

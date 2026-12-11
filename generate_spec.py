@@ -509,6 +509,37 @@ add_op(
     resp_example={"message": {"name": "SAL-QTN-2026-00001"}},
 )
 
-out_path = Path(__file__).parent / "openapi.json"
-out_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
-print(f"Generated clean Frappe openapi.json with {len(spec['paths'])} real endpoints -> {out_path}")
+out_dir = Path(__file__).parent
+
+# Build 2 strictly separated specs so Frappe mode NEVER shows Backoffice endpoints and vice versa
+import copy
+
+frappe_only_exclude = {
+    "/api/method/saas_api.www.api.get_my_products",
+    "/api/method/saas_api.www.api.get_customers",
+}
+backoffice_only_exclude = {
+    "/api/method/havano_pos_integration.api.get_products",
+    "/api/method/havano_pos_integration.api.get_customers",
+    "/api/method/havano_pos_integration.api.get_users",
+    "/api/method/havano_pos_integration.api.get_account",
+    "/api/method/erpnext.accounts.party.get_party_account",
+    "/api/resource/Payment%20Entry",
+}
+
+frappe_spec = copy.deepcopy(spec)
+frappe_spec["info"]["title"] = "Havano POS — Frappe / ERPNext API"
+frappe_spec["servers"] = [{"url": "https://erp.havano.pro", "description": "Frappe / ERPNext Server"}]
+frappe_spec["paths"] = {k: v for k, v in spec["paths"].items() if k not in frappe_only_exclude}
+
+backoffice_spec = copy.deepcopy(spec)
+backoffice_spec["info"]["title"] = "Havano POS — Backoffice (SaaS) API"
+backoffice_spec["servers"] = [{"url": "https://backoffice.havano.pro", "description": "Havano Backoffice (SaaS)"}]
+backoffice_spec["paths"] = {k: v for k, v in spec["paths"].items() if k not in backoffice_only_exclude}
+
+(out_dir / "openapi_frappe.json").write_text(json.dumps(frappe_spec, indent=2), encoding="utf-8")
+(out_dir / "openapi_backoffice.json").write_text(json.dumps(backoffice_spec, indent=2), encoding="utf-8")
+# Keep openapi.json synced to Frappe default for direct JSON downloads
+(out_dir / "openapi.json").write_text(json.dumps(frappe_spec, indent=2), encoding="utf-8")
+
+print(f"Generated openapi_frappe.json ({len(frappe_spec['paths'])} endpoints) and openapi_backoffice.json ({len(backoffice_spec['paths'])} endpoints)")

@@ -386,7 +386,7 @@
       <button class="btn btn-dark" onclick="toggleSampleCode()">Sample Code</button>
       <button class="btn btn-dark" onclick="toggleMapping()">Payload Mapping</button>
       <button class="btn btn-primary" id="authBtn" onclick="openAuthModal()">Authorize</button>
-      <a href="openapi.json" download="openapi.json" class="btn btn-dark">JSON</a>
+      <a href="openapi_frappe.json" id="jsonDownloadLink" download class="btn btn-dark">JSON</a>
     </div>
   </header>
 
@@ -891,10 +891,21 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
       return (val || 'https://erp.havano.pro').replace(/\/+$/, '');
     }
 
+    function getActiveSpecFile() {
+      const mode = document.getElementById('serverModeSelect').value;
+      return mode === 'backoffice' ? 'openapi_backoffice.json' : 'openapi_frappe.json';
+    }
+
     function onModeChange() {
       const mode = document.getElementById('serverModeSelect').value;
       const input = document.getElementById('frappeUrlInput');
       input.style.display = (mode === 'frappe') ? 'inline-block' : 'none';
+      const jsonLink = document.getElementById('jsonDownloadLink');
+      if (jsonLink) jsonLink.href = getActiveSpecFile();
+      initSwagger();
+      if (document.getElementById('sampleCodePanel')?.classList.contains('open')) {
+        renderSampleCode();
+      }
     }
 
     function onFrappeUrlChange() {
@@ -1020,14 +1031,8 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
       return clone;
     }
 
-    window.onload = function() {
-      const savedUrl = localStorage.getItem(URL_STORAGE_KEY);
-      if (savedUrl) document.getElementById('frappeUrlInput').value = savedUrl;
-
-      const session = loadSession();
-      renderContextPills(session);
-
-      const cacheBustSpecUrl = 'openapi.json?t=' + Date.now();
+    function initSwagger() {
+      const cacheBustSpecUrl = getActiveSpecFile() + '?t=' + Date.now();
 
       ui = SwaggerUIBundle({
         url: cacheBustSpecUrl,
@@ -1043,7 +1048,7 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
         tryItOutEnabled: true,
         persistAuthorization: true,
         requestInterceptor: function(req) {
-          if (req.url && req.url.includes('openapi.json')) return req;
+          if (req.url && req.url.includes('openapi')) return req;
 
           const targetBase = getTargetBaseUrl();
           for (const base of ['https://erp.havano.pro', 'https://backoffice.havano.pro']) {
@@ -1117,6 +1122,15 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
           if (s.tokenHeader) applyTokenToSwagger(s.tokenHeader);
         }
       });
+    }
+
+    window.onload = function() {
+      const savedUrl = localStorage.getItem(URL_STORAGE_KEY);
+      if (savedUrl) document.getElementById('frappeUrlInput').value = savedUrl;
+
+      const session = loadSession();
+      renderContextPills(session);
+      initSwagger();
     };
 
     function applyTagFilter(tag) {

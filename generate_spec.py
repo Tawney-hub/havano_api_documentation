@@ -109,7 +109,7 @@ add_op(
     ),
     body_examples={
         "usr": "abc4@gmail.com",
-        "pwd": "Admin@#$123",
+        "pwd": "Admin@123",
         "timezone": "Africa/Harare",
     },
     resp_example={

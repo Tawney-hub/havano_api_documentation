@@ -6,7 +6,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Havano POS API</title>
+  <title>Havano POS API — Frappe & Backoffice</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234f46e5'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
   <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.18.2/swagger-ui.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,11 +23,7 @@
       --amber: #f59e0b;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -35,7 +31,7 @@
       color: #0f172a;
     }
 
-    /* Minimal Top Navigation */
+    /* Top Navigation */
     header.nav {
       background: var(--bg);
       padding: 0.65rem 1.25rem;
@@ -46,7 +42,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
     }
 
@@ -72,15 +68,16 @@
       font-weight: 700;
     }
 
-    /* Server Mode Selector */
+    /* Server Mode Selector (2 clean options: Frappe default + Backoffice) */
     .server-controls {
       display: flex;
       align-items: center;
       background: #090d16;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 0.2rem 0.5rem;
-      gap: 0.4rem;
+      padding: 0.25rem 0.6rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
     .server-dot {
@@ -89,10 +86,7 @@
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 6px var(--accent);
-    }
-    .server-dot.live {
-      background: var(--amber);
-      box-shadow: 0 0 6px var(--amber);
+      flex-shrink: 0;
     }
 
     .server-select {
@@ -101,7 +95,7 @@
       color: #38bdf8;
       font-family: 'Inter', sans-serif;
       font-weight: 600;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       outline: none;
       cursor: pointer;
     }
@@ -110,89 +104,136 @@
       color: #fff;
     }
 
-    .custom-url-input {
-      display: none;
+    .frappe-url-input {
       background: #1e293b;
       border: 1px solid var(--border);
-      color: #fff;
+      color: #e2e8f0;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
-      padding: 0.2rem 0.45rem;
+      padding: 0.24rem 0.5rem;
       border-radius: 4px;
-      width: 220px;
+      width: 260px;
       outline: none;
     }
+    .frappe-url-input:focus { border-color: var(--primary); color: #fff; }
 
     .actions {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 5px;
       font-size: 0.78rem;
       font-weight: 600;
-      padding: 0.35rem 0.7rem;
-      border-radius: 5px;
       cursor: pointer;
+      border: 1px solid transparent;
       text-decoration: none;
-      border: none;
-      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
     }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-dark { background: var(--surface); color: #e2e8f0; border-color: var(--border); }
+    .btn-dark:hover { background: #334155; }
+    .btn-success { background: #065f46; color: #d1fae5; border-color: #10b981; }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-dark {
-      background: rgba(255, 255, 255, 0.08);
-      color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .btn-dark:hover {
-      background: rgba(255, 255, 255, 0.18);
-    }
-
-    /* Tags Bar */
-    .tags-bar {
-      background: var(--surface);
+    /* Live Captured Context Bar (Token + company_defaults -> Payload Mapping) */
+    .context-bar {
+      background: #0b1220;
       border-bottom: 1px solid var(--border);
-      padding: 0.35rem 1.25rem;
+      padding: 0.55rem 1.25rem;
+      color: #cbd5e1;
+      font-size: 0.76rem;
       display: flex;
-      gap: 0.3rem;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .context-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .context-pills {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .ctx-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 0.2rem 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+    .ctx-pill.ready {
+      border-color: #10b981;
+      color: #d1fae5;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .ctx-pill b { color: #38bdf8; font-weight: 600; }
+    .ctx-pill.ready b { color: #34d399; }
+
+    .mapping-panel {
+      display: none;
+      background: #090d16;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.75rem;
+      line-height: 1.55;
+    }
+    .mapping-panel.open { display: block; }
+    .mapping-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.55rem;
+      margin-top: 0.45rem;
+    }
+    .map-card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 5px;
+      padding: 0.45rem 0.65rem;
+    }
+    .map-card code {
+      color: #38bdf8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+    }
+    .map-card .arrow { color: #10b981; font-weight: 700; margin: 0 0.25rem; }
+
+    /* Tag Filter Bar */
+    .tags-bar {
+      background: #1e293b;
+      padding: 0.45rem 1.25rem;
+      display: flex;
+      gap: 0.35rem;
       overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
     }
 
     .tag-btn {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 0.25rem 0.6rem;
+      padding: 0.3rem 0.65rem;
       border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
       background: #0f172a;
       color: #94a3b8;
       border: 1px solid #334155;
       cursor: pointer;
-      text-decoration: none;
     }
-
-    .tag-btn:hover {
-      color: #fff;
-    }
-
-    .tag-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .tag-btn:hover { color: #fff; }
+    .tag-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     /* Swagger Container */
     #swagger-ui {
@@ -201,17 +242,13 @@
       padding: 0 1rem;
     }
 
-    /* HIDE Swagger UI default bulky header blocks (info, description, servers dropdown) */
     .swagger-ui .information-container,
     .swagger-ui .scheme-container,
     .swagger-ui .info {
       display: none !important;
     }
 
-    .swagger-ui .opblock {
-      border-radius: 5px;
-      margin-bottom: 6px;
-    }
+    .swagger-ui .opblock { border-radius: 5px; margin-bottom: 6px; }
     .swagger-ui .opblock .opblock-summary-method {
       border-radius: 3px;
       font-weight: 700;
@@ -223,22 +260,21 @@
       font-size: 0.82rem;
     }
 
-    /* Toast notification */
-    #mockNotice {
+    /* Toast */
+    #toast {
       position: fixed;
       bottom: 1.25rem;
       right: 1.25rem;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid var(--accent);
-      padding: 0.6rem 1rem;
+      background: #064e3b;
+      color: #ecfdf5;
+      border: 1px solid #10b981;
+      padding: 0.65rem 1rem;
       border-radius: 6px;
       font-size: 0.8rem;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
       z-index: 3000;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      display: none;
+      max-width: 440px;
     }
 
     /* Auth Modal */
@@ -246,30 +282,24 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(2px);
       z-index: 2000;
       align-items: center;
       justify-content: center;
       padding: 1rem;
     }
-
     .modal-box {
       background: #1e293b;
       color: #fff;
       border-radius: 8px;
-      max-width: 400px;
+      max-width: 420px;
       width: 100%;
       padding: 1.25rem;
       border: 1px solid #334155;
     }
-
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-    }
-
+    .modal-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .modal-sub { font-size: 0.76rem; color: #94a3b8; margin-bottom: 0.8rem; }
     .modal-input {
       width: 100%;
       padding: 0.5rem 0.7rem;
@@ -281,10 +311,7 @@
       font-size: 0.8rem;
       margin-bottom: 0.6rem;
     }
-    .modal-input:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
+    .modal-input:focus { outline: none; border-color: var(--primary); }
   </style>
 </head>
 <body>
@@ -296,63 +323,114 @@
       <span>Havano POS API</span>
     </div>
 
-    <!-- Server Mode Selector with Built-in Sample Dummy Mode -->
+    <!-- 2 Clean Server Options: Frappe (Default) & Backoffice -->
     <div class="server-controls">
       <span class="server-dot" id="serverDot"></span>
       <select id="serverModeSelect" class="server-select" onchange="onModeChange()">
-        <option value="mock" selected>✨ Sample Dummy Data (Instant Test)</option>
-        <option value="live">🌐 Live Backoffice (backoffice.havano.pro)</option>
-        <option value="custom">✏️ Custom URL...</option>
+        <option value="frappe" selected>Frappe / ERPNext (Default)</option>
+        <option value="backoffice">Backoffice (backoffice.havano.pro)</option>
       </select>
-      <input type="text" id="customUrlInput" class="custom-url-input" placeholder="https://your-server.com" spellcheck="false" onchange="onCustomUrlChange()">
+      <input
+        type="text"
+        id="frappeUrlInput"
+        class="frappe-url-input"
+        placeholder="https://your-frappe-site.com"
+        value="https://erp.havano.pro"
+        spellcheck="false"
+        onchange="onFrappeUrlChange()"
+      >
     </div>
 
     <div class="actions">
-      <button class="btn btn-primary" onclick="openAuthModal()">Authorize</button>
+      <button class="btn btn-dark" onclick="toggleMapping()">Payload Mapping</button>
+      <button class="btn btn-primary" id="authBtn" onclick="openAuthModal()">Authorize</button>
       <a href="openapi.json" download="openapi.json" class="btn btn-dark">JSON</a>
     </div>
   </header>
 
+  <!-- Live Auto-Captured Token & company_defaults Bar -->
+  <section class="context-bar">
+    <div class="context-row">
+      <div class="context-pills" id="contextPills">
+        <span class="ctx-pill" id="pillToken"><b>Auth:</b> Run POST /login to auto-capture token</span>
+        <span class="ctx-pill" id="pillCompany"><b>company:</b> —</span>
+        <span class="ctx-pill" id="pillWarehouse"><b>warehouse:</b> —</span>
+        <span class="ctx-pill" id="pillCostCenter"><b>cost_center:</b> —</span>
+        <span class="ctx-pill" id="pillCurrency"><b>currency:</b> —</span>
+      </div>
+      <div style="display:flex; gap:0.4rem; align-items:center;">
+        <label style="display:inline-flex; align-items:center; gap:0.3rem; cursor:pointer; font-size:0.74rem; color:#94a3b8;">
+          <input type="checkbox" id="autoInjectChk" checked> Auto-inject into payloads
+        </label>
+        <button class="btn btn-dark" style="padding:0.2rem 0.55rem; font-size:0.72rem;" onclick="clearSession()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Explicit SAP / Integration Payload Mapping Guide -->
+    <div class="mapping-panel" id="mappingPanel">
+      <div style="color:#f8fafc; font-weight:600;">
+        How Login Values (<code>company_defaults</code>) Are Inserted Into Every Pull &amp; Upload Request:
+      </div>
+      <div class="mapping-grid">
+        <div class="map-card">
+          <div><code>api_key</code> + <code>api_secret</code> <span class="arrow">&rarr;</span> <code>Header: Authorization</code></div>
+          <div style="color:#94a3b8;">Sent as <code>token &lt;api_key&gt;:&lt;api_secret&gt;</code> on every request (stripped on <code>/login</code>).</div>
+        </div>
+        <div class="map-card">
+          <div><code>user.company</code> <span class="arrow">&rarr;</span> <code>payload.company</code> &amp; <code>?company=</code></div>
+          <div style="color:#94a3b8;">Inserted into Sales Invoice, Credit Note, Payment Entry, Expense Claim, and Modes of Payment pull.</div>
+        </div>
+        <div class="map-card">
+          <div><code>user.warehouse</code> <span class="arrow">&rarr;</span> <code>payload.set_warehouse</code> &amp; <code>items[].warehouse</code></div>
+          <div style="color:#94a3b8;">Inserted on Sales Invoice &amp; Credit Note headers + every item line for stock deduction.</div>
+        </div>
+        <div class="map-card">
+          <div><code>user.cost_center</code> <span class="arrow">&rarr;</span> <code>payload.cost_center</code> &amp; <code>items[].cost_center</code></div>
+          <div style="color:#94a3b8;">Inserted on Sales Invoice, Credit Note, Payment Entry, and Expense Claim.</div>
+        </div>
+        <div class="map-card">
+          <div><code>user.currency</code> <span class="arrow">&rarr;</span> <code>payload.currency</code></div>
+          <div style="color:#94a3b8;">Base accounting currency (e.g. <code>USD</code>) used on Sales Invoice, Payment Entry, and Exchange Rate pull.</div>
+        </div>
+        <div class="map-card">
+          <div><code>user.default_customer</code> <span class="arrow">&rarr;</span> <code>payload.customer</code></div>
+          <div style="color:#94a3b8;">Default walk-in customer (e.g. <code>Cash Customer</code>) when no specific customer is selected.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Tag Category Tabs (Frappe Core First & Auto-Selected) -->
   <nav class="tags-bar" id="tagNav">
     <button class="tag-btn active" onclick="filterByTag('Frappe Core APIs', this)">Frappe Core APIs</button>
-    <button class="tag-btn" onclick="filterByTag('all', this)">All</button>
-    <button class="tag-btn" onclick="filterByTag('Auth & Terminals', this)">Auth & Terminals</button>
+    <button class="tag-btn" onclick="filterByTag('Auth & Terminals', this)">Auth &amp; Login</button>
     <button class="tag-btn" onclick="filterByTag('Products & Bundles', this)">Products</button>
     <button class="tag-btn" onclick="filterByTag('Customers & Loyalty', this)">Customers</button>
     <button class="tag-btn" onclick="filterByTag('Sales Invoices & POS', this)">Sales Invoices</button>
-    <button class="tag-btn" onclick="filterByTag('Orders & Quotations', this)">Orders & Quotations</button>
-    <button class="tag-btn" onclick="filterByTag('Payments & Shifts', this)">Payments & Shifts</button>
+    <button class="tag-btn" onclick="filterByTag('Payments & Shifts', this)">Payments &amp; Shifts</button>
     <button class="tag-btn" onclick="filterByTag('Expenses', this)">Expenses</button>
-    <button class="tag-btn" onclick="filterByTag('Pharmacy & Medical', this)">Pharmacy</button>
+    <button class="tag-btn" onclick="filterByTag('Orders & Quotations', this)">Orders &amp; Quotations</button>
     <button class="tag-btn" onclick="filterByTag('Inventory & Stock', this)">Stock</button>
-    <button class="tag-btn" onclick="filterByTag('Suppliers & Purchasing', this)">Suppliers</button>
     <button class="tag-btn" onclick="filterByTag('Master Data & Setup', this)">Master Data</button>
-    <button class="tag-btn" onclick="filterByTag('ZIMRA Fiscalization', this)">ZIMRA</button>
-    <button class="tag-btn" onclick="filterByTag('Restaurant & KDS', this)">Restaurant</button>
-    <button class="tag-btn" onclick="filterByTag('Subscriptions & Billing', this)">Subscriptions</button>
-    <button class="tag-btn" onclick="filterByTag('Reports & Analytics', this)">Reports</button>
+    <button class="tag-btn" onclick="filterByTag('all', this)">All Endpoints</button>
   </nav>
 
   <!-- Swagger UI Mount -->
   <main id="swagger-ui"></main>
 
-  <!-- Notice -->
-  <div id="mockNotice">
-    <span>✨</span>
-    <span><strong>Sample Mode:</strong> Instant testing with realistic mock data (no real server needed).</span>
-  </div>
+  <!-- Toast -->
+  <div id="toast"></div>
 
   <!-- Auth Modal -->
   <div class="modal-bg" id="authModal">
     <div class="modal-box">
-      <h3 class="modal-title">Authorize</h3>
-      <input type="text" id="authKey" class="modal-input" placeholder="API Key / Username" value="cashier@havano.pro">
-      <input type="password" id="authSecret" class="modal-input" placeholder="API Secret / Password" value="SecretPass123!">
-      
+      <h3 class="modal-title">Frappe API Token Authorization</h3>
+      <p class="modal-sub">Tip: Run <code>POST /api/method/saas_api.www.api.login</code> first to auto-capture your <code>api_key</code>, <code>api_secret</code>, and company defaults automatically — or enter them manually below.</p>
+      <input type="text" id="authKey" class="modal-input" placeholder="API Key (from login response)">
+      <input type="password" id="authSecret" class="modal-input" placeholder="API Secret (from login response)">
       <div style="display:flex; justify-content:flex-end; gap:0.4rem; margin-top:0.4rem;">
         <button class="btn btn-dark" onclick="closeAuthModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveAuth()">Apply</button>
+        <button class="btn btn-primary" onclick="saveAuth()">Apply Token</button>
       </div>
     </div>
   </div>
@@ -361,159 +439,279 @@
   <script src="https://unpkg.com/swagger-ui-dist@5.18.2/swagger-ui-standalone-preset.js"></script>
   <script>
     let ui;
-    let specCache = null;
+    const STORAGE_KEY = 'havano_swagger_session_v2';
+    const URL_STORAGE_KEY = 'havano_swagger_frappe_url';
 
-    // Helper: Normalize URL to find path in OpenAPI spec
-    function findSpecOperation(url, method) {
-      if (!specCache || !specCache.paths) return null;
+    function loadSession() {
       try {
-        const parsed = new URL(url, window.location.origin);
-        let pathname = decodeURIComponent(parsed.pathname);
-
-        // Try exact match
-        if (specCache.paths[pathname] && specCache.paths[pathname][method.toLowerCase()]) {
-          return specCache.paths[pathname][method.toLowerCase()];
-        }
-
-        // Try pattern match for parameterized paths like /api/resource/{doctype}/{docname}
-        for (const pattern in specCache.paths) {
-          const regexStr = '^' + pattern.replace(/\{[^}]+\}/g, '[^/]+') + '$';
-          const regex = new RegExp(regexStr);
-          if (regex.test(pathname) && specCache.paths[pattern][method.toLowerCase()]) {
-            return specCache.paths[pattern][method.toLowerCase()];
-          }
-        }
-      } catch (e) {
-        console.error(e);
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+      } catch {
+        return {};
       }
-      return null;
     }
 
-    // Intercept window.fetch to return instant dummy sample data when in mock mode
-    const rawFetch = window.fetch;
-    window.fetch = async function(input, init = {}) {
-      const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-      const method = (init.method || (input && input.method) || 'GET').toUpperCase();
+    function saveSession(data) {
+      const merged = { ...loadSession(), ...data };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      renderContextPills(merged);
+      return merged;
+    }
 
-      // If fetching the openapi.json spec itself, pass through to rawFetch
-      if (url.includes('openapi.json')) {
-        const resp = await rawFetch(input, init);
-        const cloned = resp.clone();
-        cloned.json().then(data => { specCache = data; }).catch(() => {});
-        return resp;
+    function clearSession() {
+      localStorage.removeItem(STORAGE_KEY);
+      if (ui && ui.authActions && ui.authActions.logout) {
+        ui.authActions.logout(['FrappeTokenAuth']);
+      }
+      renderContextPills({});
+      showToast('Session token and captured company_defaults cleared.');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 5000);
+    }
+
+    function toggleMapping() {
+      document.getElementById('mappingPanel').classList.toggle('open');
+    }
+
+    function renderContextPills(s) {
+      const pillToken = document.getElementById('pillToken');
+      const pillCompany = document.getElementById('pillCompany');
+      const pillWarehouse = document.getElementById('pillWarehouse');
+      const pillCostCenter = document.getElementById('pillCostCenter');
+      const pillCurrency = document.getElementById('pillCurrency');
+      const authBtn = document.getElementById('authBtn');
+
+      if (s.tokenHeader) {
+        const preview = s.apiKey ? `token ${s.apiKey.slice(0, 8)}...:****` : 'token ****';
+        pillToken.innerHTML = `<b>Auth:</b> ${preview}`;
+        pillToken.className = 'ctx-pill ready';
+        authBtn.textContent = 'Authorized ✓';
+        authBtn.className = 'btn btn-success';
+      } else {
+        pillToken.innerHTML = `<b>Auth:</b> Run POST /login to auto-capture token`;
+        pillToken.className = 'ctx-pill';
+        authBtn.textContent = 'Authorize';
+        authBtn.className = 'btn btn-primary';
       }
 
-      // Check current mode
+      const setPill = (el, label, val) => {
+        el.innerHTML = `<b>${label}:</b> ${val || '—'}`;
+        el.className = val ? 'ctx-pill ready' : 'ctx-pill';
+      };
+      setPill(pillCompany, 'company', s.company);
+      setPill(pillWarehouse, 'warehouse', s.warehouse);
+      setPill(pillCostCenter, 'cost_center', s.cost_center);
+      setPill(pillCurrency, 'currency', s.currency);
+    }
+
+    function applyTokenToSwagger(tokenHeader) {
+      if (!tokenHeader || !ui || !ui.authActions || !ui.authActions.authorize) return;
+      ui.authActions.authorize({
+        FrappeTokenAuth: {
+          name: 'FrappeTokenAuth',
+          schema: { type: 'apiKey', in: 'header', name: 'Authorization' },
+          value: tokenHeader
+        }
+      });
+    }
+
+    function getTargetBaseUrl() {
       const mode = document.getElementById('serverModeSelect').value;
-      if (mode === 'mock') {
-        const op = findSpecOperation(url, method);
-        let sampleData = null;
-
-        if (op && op.responses && op.responses['200'] && op.responses['200'].content && op.responses['200'].content['application/json']) {
-          sampleData = op.responses['200'].content['application/json'].example;
-        }
-
-        if (!sampleData) {
-          sampleData = {
-            message: "Success (Sample Mock Data)",
-            endpoint: url,
-            method: method,
-            timestamp: new Date().toISOString()
-          };
-        }
-
-        // Return instant realistic 200 OK Response
-        return new Response(JSON.stringify(sampleData, null, 2), {
-          status: 200,
-          statusText: "OK",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Mock-Data": "true"
-          }
-        });
+      if (mode === 'backoffice') {
+        return 'https://backoffice.havano.pro';
       }
-
-      // In live or custom mode, use standard network request
-      return rawFetch(input, init);
-    };
+      const val = (document.getElementById('frappeUrlInput').value || '').trim();
+      return (val || 'https://erp.havano.pro').replace(/\/+$/, '');
+    }
 
     function onModeChange() {
       const mode = document.getElementById('serverModeSelect').value;
-      const customInput = document.getElementById('customUrlInput');
-      const dot = document.getElementById('serverDot');
-      const notice = document.getElementById('mockNotice');
+      const input = document.getElementById('frappeUrlInput');
+      input.style.display = (mode === 'frappe') ? 'inline-block' : 'none';
+    }
 
-      if (mode === 'custom') {
-        customInput.style.display = 'inline-block';
-        dot.className = 'server-dot live';
-        notice.style.display = 'none';
-      } else if (mode === 'live') {
-        customInput.style.display = 'none';
-        dot.className = 'server-dot live';
-        notice.innerHTML = '<span>🌐</span><span><strong>Live Mode:</strong> Executing against production backoffice.</span>';
-        notice.style.display = 'flex';
-      } else {
-        customInput.style.display = 'none';
-        dot.className = 'server-dot';
-        notice.innerHTML = '<span>✨</span><span><strong>Sample Mode:</strong> Instant testing with realistic mock data (no real server needed).</span>';
-        notice.style.display = 'flex';
+    function onFrappeUrlChange() {
+      const val = document.getElementById('frappeUrlInput').value.trim();
+      if (val) localStorage.setItem(URL_STORAGE_KEY, val);
+    }
+
+    // Extract api_key, api_secret, token, and company_defaults from Frappe/SaaS login response
+    function captureLoginResponse(data) {
+      if (!data || typeof data !== 'object') return;
+      const root = (data.message && typeof data.message === 'object') ? data.message
+                 : (data.data && typeof data.data === 'object') ? data.data
+                 : data;
+      const user = (root.user && typeof root.user === 'object') ? root.user : root;
+
+      let apiKey = root.api_key || user.api_key || '';
+      let apiSecret = root.api_secret || user.api_secret || '';
+      const tokenStr = root.token_string || user.token_string || '';
+      if ((!apiKey || !apiSecret) && tokenStr && tokenStr.includes(':')) {
+        const parts = tokenStr.split(':');
+        apiKey = apiKey || parts[0];
+        apiSecret = apiSecret || parts.slice(1).join(':');
+      }
+      const rawToken = root.token || user.token || '';
+
+      let tokenHeader = '';
+      if (apiKey && apiSecret) {
+        tokenHeader = `token ${apiKey}:${apiSecret}`;
+      } else if (rawToken) {
+        tokenHeader = rawToken.toLowerCase().startsWith('token ') ? rawToken : `token ${rawToken}`;
+        apiKey = apiKey || rawToken;
+      }
+
+      const captured = {};
+      if (tokenHeader) {
+        captured.tokenHeader = tokenHeader;
+        captured.apiKey = apiKey;
+        captured.apiSecret = apiSecret;
+      }
+      if (user.company || root.company) captured.company = user.company || root.company;
+      if (user.warehouse || root.warehouse) captured.warehouse = user.warehouse || root.warehouse;
+      if (user.cost_center || root.cost_center) captured.cost_center = user.cost_center || root.cost_center;
+      if (user.currency || root.currency) captured.currency = user.currency || root.currency;
+      if (user.default_customer || root.default_customer) captured.default_customer = user.default_customer || root.default_customer;
+
+      if (Object.keys(captured).length > 0) {
+        const saved = saveSession(captured);
+        if (saved.tokenHeader) applyTokenToSwagger(saved.tokenHeader);
+        showToast(
+          `Captured login context! Auth token + ${saved.company || 'company'} / ${saved.warehouse || 'warehouse'} will auto-fill all Pull & Upload requests.`
+        );
       }
     }
 
-    function onCustomUrlChange() {
-      console.log("[Swagger] Custom target set to:", document.getElementById('customUrlInput').value);
+    // Replace sample placeholders in JSON bodies with captured company_defaults
+    function injectDefaultsIntoBody(bodyObj, s) {
+      if (!bodyObj || typeof bodyObj !== 'object' || Array.isArray(bodyObj)) return bodyObj;
+      const clone = JSON.parse(JSON.stringify(bodyObj));
+      const isPlaceholder = (v) => !v || /havano|sample|demo|example|default|your |main -/i.test(String(v));
+
+      if (s.company && ('company' in clone) && isPlaceholder(clone.company)) {
+        clone.company = s.company;
+      }
+      if (s.warehouse) {
+        if (('set_warehouse' in clone) && isPlaceholder(clone.set_warehouse)) clone.set_warehouse = s.warehouse;
+        if (('warehouse' in clone) && isPlaceholder(clone.warehouse)) clone.warehouse = s.warehouse;
+      }
+      if (s.cost_center && ('cost_center' in clone) && isPlaceholder(clone.cost_center)) {
+        clone.cost_center = s.cost_center;
+      }
+      if (s.currency && ('currency' in clone) && isPlaceholder(clone.currency)) {
+        clone.currency = s.currency;
+      }
+      if (s.default_customer && ('customer' in clone) && isPlaceholder(clone.customer)) {
+        clone.customer = s.default_customer;
+      }
+      if (Array.isArray(clone.items)) {
+        clone.items = clone.items.map(it => {
+          if (it && typeof it === 'object') {
+            if (s.warehouse && ('warehouse' in it) && isPlaceholder(it.warehouse)) it.warehouse = s.warehouse;
+            if (s.cost_center && ('cost_center' in it) && isPlaceholder(it.cost_center)) it.cost_center = s.cost_center;
+          }
+          return it;
+        });
+      }
+      return clone;
     }
 
     window.onload = function() {
-      const cacheBustSpecUrl = "openapi.json?t=" + new Date().getTime();
+      const savedUrl = localStorage.getItem(URL_STORAGE_KEY);
+      if (savedUrl) document.getElementById('frappeUrlInput').value = savedUrl;
+
+      const session = loadSession();
+      renderContextPills(session);
+
+      const cacheBustSpecUrl = 'openapi.json?t=' + Date.now();
 
       ui = SwaggerUIBundle({
         url: cacheBustSpecUrl,
-        dom_id: "#swagger-ui",
+        dom_id: '#swagger-ui',
         deepLinking: true,
-        presets: [
-          SwaggerUIBundle.presets.apis,
-          SwaggerUIStandalonePreset
-        ],
-        layout: "BaseLayout",
+        presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+        layout: 'BaseLayout',
         defaultModelsExpandDepth: 0,
         defaultModelExpandDepth: 0,
-        docExpansion: "list",
+        docExpansion: 'list',
         filter: true,
         showExtensions: false,
         tryItOutEnabled: true,
         persistAuthorization: true,
         requestInterceptor: function(req) {
-          const mode = document.getElementById('serverModeSelect').value;
+          if (req.url && req.url.includes('openapi.json')) return req;
 
-          // If in mock mode, keep the request local so our fetch interceptor catches it instantly
-          if (mode === 'mock') {
-            return req;
-          }
-
-          let targetServer = "https://backoffice.havano.pro";
-          if (mode === 'custom') {
-            const val = document.getElementById('customUrlInput').value.trim();
-            if (val) targetServer = val.replace(/\/+$/, '');
-          }
-
-          const defaultBase = "https://backoffice.havano.pro";
+          const targetBase = getTargetBaseUrl();
+          const defaultBase = 'https://backoffice.havano.pro';
           if (req.url.startsWith(defaultBase)) {
-            req.url = req.url.replace(defaultBase, targetServer);
+            req.url = req.url.replace(defaultBase, targetBase);
           }
 
-          // If on remote hosting (Vercel), proxy live calls through /api/proxy to bypass CORS
+          const isLogin = /\/login(\?|$)/i.test(req.url);
+          const s = loadSession();
+          const autoInject = document.getElementById('autoInjectChk').checked;
+
+          if (isLogin) {
+            // Never send Authorization header to /login (Frappe rejects invalid tokens before login)
+            if (req.headers) {
+              delete req.headers['Authorization'];
+              delete req.headers['authorization'];
+            }
+          } else {
+            // Auto-attach captured token header if missing
+            if (s.tokenHeader && req.headers && !req.headers['Authorization'] && !req.headers['authorization']) {
+              req.headers['Authorization'] = s.tokenHeader;
+            }
+            // Auto-inject captured company_defaults into query params & JSON body
+            if (autoInject) {
+              if (s.company && req.url.includes('company=')) {
+                try {
+                  const u = new URL(req.url);
+                  const curCo = u.searchParams.get('company') || '';
+                  if (!curCo || /havano|sample|demo|example|your /i.test(curCo)) {
+                    u.searchParams.set('company', s.company);
+                    req.url = u.toString();
+                  }
+                } catch {}
+              }
+              if (req.body && typeof req.body === 'string' && req.body.trim().startsWith('{')) {
+                try {
+                  const parsed = JSON.parse(req.body);
+                  req.body = JSON.stringify(injectDefaultsIntoBody(parsed, s), null, 2);
+                } catch {}
+              }
+            }
+          }
+
+          // Proxy live requests through /api/proxy on Vercel to bypass browser CORS
           if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost')) {
             if (req.url.startsWith('http://') || req.url.startsWith('https://')) {
-              req.url = window.location.origin + "/api/proxy?url=" + encodeURIComponent(req.url);
+              req.url = window.location.origin + '/api/proxy?url=' + encodeURIComponent(req.url);
             }
           }
           return req;
         },
+        responseInterceptor: function(res) {
+          try {
+            const reqUrl = decodeURIComponent(res.url || '');
+            if (/\/login(\?|$)/i.test(reqUrl) && res.status >= 200 && res.status < 300) {
+              const payload = res.body || (res.text ? JSON.parse(res.text) : null);
+              if (payload) captureLoginResponse(payload);
+            }
+          } catch (e) {
+            console.warn('[Swagger] Login capture skipped:', e);
+          }
+          return res;
+        },
         onComplete: function() {
-          setTimeout(function() {
-            applyTagFilter('Frappe Core APIs');
-          }, 250);
+          const s = loadSession();
+          if (s.tokenHeader) applyTokenToSwagger(s.tokenHeader);
+          setTimeout(function() { applyTagFilter('Frappe Core APIs'); }, 250);
         }
       });
     };
@@ -533,6 +731,9 @@
     }
 
     function openAuthModal() {
+      const s = loadSession();
+      document.getElementById('authKey').value = s.apiKey || '';
+      document.getElementById('authSecret').value = s.apiSecret || '';
       document.getElementById('authModal').style.display = 'flex';
     }
 
@@ -544,21 +745,14 @@
       const key = document.getElementById('authKey').value.trim();
       const sec = document.getElementById('authSecret').value.trim();
       if (!key || !sec) {
-        alert("Enter both API key and secret.");
+        alert('Enter both API Key and API Secret.');
         return;
       }
       const tokenHeader = `token ${key}:${sec}`;
-      if (ui && ui.authActions && ui.authActions.authorize) {
-        ui.authActions.authorize({
-          FrappeTokenAuth: {
-            name: "FrappeTokenAuth",
-            schema: { type: "apiKey", in: "header", name: "Authorization" },
-            value: tokenHeader
-          }
-        });
-        alert("Applied: " + tokenHeader);
-      }
+      saveSession({ apiKey: key, apiSecret: sec, tokenHeader });
+      applyTokenToSwagger(tokenHeader);
       closeAuthModal();
+      showToast('Applied Authorization: token ' + key.slice(0, 8) + '...:****');
     }
   </script>
 </body>

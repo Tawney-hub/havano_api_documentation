@@ -902,28 +902,32 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
       if (val) localStorage.setItem(URL_STORAGE_KEY, val);
     }
 
+    // Deep recursive finder so no matter how Frappe/Backoffice nests keys in login JSON, we ALWAYS capture them
+    function deepFindKey(obj, keyNames, maxDepth = 6) {
+      if (!obj || typeof obj !== 'object' || maxDepth <= 0) return '';
+      for (const k of keyNames) {
+        if (obj[k] !== undefined && obj[k] !== null && typeof obj[k] !== 'object' && String(obj[k]).trim() !== '') {
+          return String(obj[k]).trim();
+        }
+      }
+      for (const val of Object.values(obj)) {
+        if (val && typeof val === 'object' && !Array.isArray(val)) {
+          const found = deepFindKey(val, keyNames, maxDepth - 1);
+          if (found) return found;
+        }
+      }
+      return '';
+    }
+
     // Extract api_key, api_secret, token_string, token, access_token, and company_defaults
-    // Mirrors services/auth_service.py (_parse_online_success) across BOTH Frappe & SaaS shapes
+    // Mirrors services/auth_service.py (_parse_online_success) across ALL Frappe & SaaS shapes
     function captureLoginResponse(data) {
       if (!data || typeof data !== 'object') return;
-      const msg = (data.message && typeof data.message === 'object') ? data.message : {};
-      const inner = (data.data && typeof data.data === 'object') ? data.data : {};
-      const user = (data.user && typeof data.user === 'object') ? data.user
-                 : (msg.user && typeof msg.user === 'object') ? msg.user
-                 : (inner.user && typeof inner.user === 'object') ? inner.user
-                 : {};
 
-      const pick = (...vals) => {
-        for (const v of vals) {
-          if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
-        }
-        return '';
-      };
-
-      let apiKey = pick(data.api_key, msg.api_key, inner.api_key, user.api_key);
-      let apiSecret = pick(data.api_secret, msg.api_secret, inner.api_secret, user.api_secret);
-      const tokenStr = pick(data.token_string, msg.token_string, inner.token_string, user.token_string);
-      const rawToken = pick(data.token, data.access_token, msg.token, msg.access_token, inner.token, inner.access_token);
+      let apiKey = deepFindKey(data, ['api_key', 'apiKey']);
+      let apiSecret = deepFindKey(data, ['api_secret', 'apiSecret']);
+      const tokenStr = deepFindKey(data, ['token_string', 'tokenString']);
+      const rawToken = deepFindKey(data, ['token', 'access_token', 'accessToken']);
 
       if (tokenStr && tokenStr.includes(':')) {
         const idx = tokenStr.indexOf(':');
@@ -946,17 +950,17 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
         tokenHeader = `token ${apiKey}`;
       }
 
-      const company = pick(user.company, data.company, msg.company, inner.company);
-      let warehouse = pick(user.warehouse, data.warehouse, msg.warehouse, inner.warehouse);
+      const company = deepFindKey(data, ['company', 'server_company']);
+      let warehouse = deepFindKey(data, ['warehouse', 'set_warehouse', 'server_warehouse']);
       if (!warehouse) {
-        const shops = user.shops || data.shops || msg.shops || [];
+        const shops = (data.user && data.user.shops) || data.shops || (data.message && data.message.shops) || [];
         if (Array.isArray(shops) && shops.length > 0) {
           warehouse = shops.map(s => (s && (s.name || s.shop_name)) || '').filter(Boolean).join(', ');
         }
       }
-      const cost_center = pick(user.cost_center, data.cost_center, msg.cost_center, inner.cost_center);
-      const currency = pick(user.currency, data.currency, msg.currency, inner.currency);
-      const default_customer = pick(user.default_customer, data.default_customer, msg.default_customer, inner.default_customer);
+      const cost_center = deepFindKey(data, ['cost_center', 'server_cost_center']);
+      const currency = deepFindKey(data, ['currency', 'default_currency', 'server_company_currency']);
+      const default_customer = deepFindKey(data, ['default_customer', 'server_default_customer']);
 
       const captured = {};
       if (tokenHeader) {
@@ -1060,9 +1064,12 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
               delete req.headers['authorization'];
             }
           } else {
-            // Auto-attach captured token header if missing
-            if (s.tokenHeader && req.headers && !req.headers['Authorization'] && !req.headers['authorization']) {
+            req.headers = req.headers || {};
+            // ALWAYS attach captured Authorization token header on every non-login endpoint
+            if (s.tokenHeader) {
               req.headers['Authorization'] = s.tokenHeader;
+            } else if (!req.headers['Authorization'] && !req.headers['authorization']) {
+              showToast('Not authorized yet — login using the Admin Login bar at the top first!');
             }
             // Auto-inject captured company_defaults into query params & JSON body
             if (autoInject) {

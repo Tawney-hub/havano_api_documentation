@@ -587,31 +587,61 @@
       if (val) localStorage.setItem(URL_STORAGE_KEY, val);
     }
 
-    // Extract api_key, api_secret, token, and company_defaults from Frappe/SaaS login response
+    // Extract api_key, api_secret, token_string, token, access_token, and company_defaults
+    // Mirrors services/auth_service.py (_parse_online_success) across BOTH Frappe & SaaS shapes
     function captureLoginResponse(data) {
       if (!data || typeof data !== 'object') return;
-      const root = (data.message && typeof data.message === 'object') ? data.message
-                 : (data.data && typeof data.data === 'object') ? data.data
-                 : data;
-      const user = (root.user && typeof root.user === 'object') ? root.user : root;
+      const msg = (data.message && typeof data.message === 'object') ? data.message : {};
+      const inner = (data.data && typeof data.data === 'object') ? data.data : {};
+      const user = (data.user && typeof data.user === 'object') ? data.user
+                 : (msg.user && typeof msg.user === 'object') ? msg.user
+                 : (inner.user && typeof inner.user === 'object') ? inner.user
+                 : {};
 
-      let apiKey = root.api_key || user.api_key || '';
-      let apiSecret = root.api_secret || user.api_secret || '';
-      const tokenStr = root.token_string || user.token_string || '';
-      if ((!apiKey || !apiSecret) && tokenStr && tokenStr.includes(':')) {
-        const parts = tokenStr.split(':');
-        apiKey = apiKey || parts[0];
-        apiSecret = apiSecret || parts.slice(1).join(':');
+      const pick = (...vals) => {
+        for (const v of vals) {
+          if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+        }
+        return '';
+      };
+
+      let apiKey = pick(data.api_key, msg.api_key, inner.api_key, user.api_key);
+      let apiSecret = pick(data.api_secret, msg.api_secret, inner.api_secret, user.api_secret);
+      const tokenStr = pick(data.token_string, msg.token_string, inner.token_string, user.token_string);
+      const rawToken = pick(data.token, data.access_token, msg.token, msg.access_token, inner.token, inner.access_token);
+
+      if (tokenStr && tokenStr.includes(':')) {
+        const idx = tokenStr.indexOf(':');
+        apiKey = tokenStr.slice(0, idx).trim();
+        apiSecret = tokenStr.slice(idx + 1).trim();
+      } else if ((!apiKey || !apiSecret) && rawToken) {
+        if (rawToken.includes(':') && !rawToken.toLowerCase().startsWith('token ')) {
+          const idx = rawToken.indexOf(':');
+          apiKey = rawToken.slice(0, idx).trim();
+          apiSecret = rawToken.slice(idx + 1).trim();
+        } else {
+          apiKey = apiKey || rawToken.replace(/^token\s+/i, '');
+        }
       }
-      const rawToken = root.token || user.token || '';
 
       let tokenHeader = '';
       if (apiKey && apiSecret) {
         tokenHeader = `token ${apiKey}:${apiSecret}`;
-      } else if (rawToken) {
-        tokenHeader = rawToken.toLowerCase().startsWith('token ') ? rawToken : `token ${rawToken}`;
-        apiKey = apiKey || rawToken;
+      } else if (apiKey) {
+        tokenHeader = `token ${apiKey}`;
       }
+
+      const company = pick(user.company, data.company, msg.company, inner.company);
+      let warehouse = pick(user.warehouse, data.warehouse, msg.warehouse, inner.warehouse);
+      if (!warehouse) {
+        const shops = user.shops || data.shops || msg.shops || [];
+        if (Array.isArray(shops) && shops.length > 0) {
+          warehouse = shops.map(s => (s && (s.name || s.shop_name)) || '').filter(Boolean).join(', ');
+        }
+      }
+      const cost_center = pick(user.cost_center, data.cost_center, msg.cost_center, inner.cost_center);
+      const currency = pick(user.currency, data.currency, msg.currency, inner.currency);
+      const default_customer = pick(user.default_customer, data.default_customer, msg.default_customer, inner.default_customer);
 
       const captured = {};
       if (tokenHeader) {
@@ -619,18 +649,21 @@
         captured.apiKey = apiKey;
         captured.apiSecret = apiSecret;
       }
-      if (user.company || root.company) captured.company = user.company || root.company;
-      if (user.warehouse || root.warehouse) captured.warehouse = user.warehouse || root.warehouse;
-      if (user.cost_center || root.cost_center) captured.cost_center = user.cost_center || root.cost_center;
-      if (user.currency || root.currency) captured.currency = user.currency || root.currency;
-      if (user.default_customer || root.default_customer) captured.default_customer = user.default_customer || root.default_customer;
+      if (company) captured.company = company;
+      if (warehouse) captured.warehouse = warehouse;
+      if (cost_center) captured.cost_center = cost_center;
+      if (currency) captured.currency = currency;
+      if (default_customer) captured.default_customer = default_customer;
 
       if (Object.keys(captured).length > 0) {
         const saved = saveSession(captured);
         if (saved.tokenHeader) applyTokenToSwagger(saved.tokenHeader);
         showToast(
-          `Captured login context! Auth token + ${saved.company || 'company'} / ${saved.warehouse || 'warehouse'} will auto-fill all Pull & Upload requests.`
+          `Captured! ${saved.apiKey ? 'api_key=' + saved.apiKey.slice(0, 8) + '...' : ''} ${saved.company ? '| ' + saved.company : ''} ${saved.warehouse ? '| ' + saved.warehouse : ''}`
         );
+      } else {
+        console.warn('[Swagger] Login succeeded but no api_key/token_string/user block found in response:', data);
+        showToast('Login returned 200 OK, but no api_key/token_string was in the response JSON (check Console).');
       }
     }
 

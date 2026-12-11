@@ -350,19 +350,33 @@
 
   <!-- Live Auto-Captured Token & company_defaults Bar -->
   <section class="context-bar">
-    <div class="context-row">
-      <div class="context-pills" id="contextPills">
-        <span class="ctx-pill" id="pillToken"><b>Auth:</b> Run POST /login to auto-capture token</span>
-        <span class="ctx-pill" id="pillCompany"><b>company:</b> —</span>
-        <span class="ctx-pill" id="pillWarehouse"><b>warehouse:</b> —</span>
-        <span class="ctx-pill" id="pillCostCenter"><b>cost_center:</b> —</span>
-        <span class="ctx-pill" id="pillCurrency"><b>currency:</b> —</span>
+    <!-- Quick Inline Admin Login (hits POST /api/method/saas_api.www.api.login & fills company_defaults) -->
+    <div class="context-row" style="padding-bottom:0.45rem; border-bottom:1px solid #1e293b;">
+      <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+        <span style="color:#f8fafc; font-weight:700; font-size:0.76rem;">Admin Login:</span>
+        <input type="text" id="quickUsr" class="frappe-url-input" style="width:200px;" placeholder="admin@company.co.zw">
+        <input type="password" id="quickPwd" class="frappe-url-input" style="width:160px;" placeholder="Password">
+        <button class="btn btn-primary" id="quickLoginBtn" style="padding:0.28rem 0.75rem;" onclick="runQuickLogin()">Login &amp; Capture Defaults</button>
+        <span id="quickLoginStatus" style="font-size:0.74rem; color:#94a3b8;"></span>
       </div>
       <div style="display:flex; gap:0.4rem; align-items:center;">
         <label style="display:inline-flex; align-items:center; gap:0.3rem; cursor:pointer; font-size:0.74rem; color:#94a3b8;">
           <input type="checkbox" id="autoInjectChk" checked> Auto-inject into payloads
         </label>
         <button class="btn btn-dark" style="padding:0.2rem 0.55rem; font-size:0.72rem;" onclick="clearSession()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Saved company_defaults Pills -->
+    <div class="context-row">
+      <div class="context-pills" id="contextPills">
+        <span class="ctx-pill" id="pillApiKey"><b>api_key:</b> —</span>
+        <span class="ctx-pill" id="pillApiSecret"><b>api_secret:</b> —</span>
+        <span class="ctx-pill" id="pillCompany"><b>server_company:</b> —</span>
+        <span class="ctx-pill" id="pillWarehouse"><b>server_warehouse:</b> —</span>
+        <span class="ctx-pill" id="pillCostCenter"><b>server_cost_center:</b> —</span>
+        <span class="ctx-pill" id="pillCurrency"><b>server_company_currency:</b> —</span>
+        <span class="ctx-pill" id="pillCustomer"><b>server_default_customer:</b> —</span>
       </div>
     </div>
 
@@ -400,19 +414,12 @@
     </div>
   </section>
 
-  <!-- Tag Category Tabs (Frappe Core First & Auto-Selected) -->
+  <!-- Clean Tag Filter Bar (Only Real Frappe & SaaS Endpoints) -->
   <nav class="tags-bar" id="tagNav">
-    <button class="tag-btn active" onclick="filterByTag('Frappe Core APIs', this)">Frappe Core APIs</button>
-    <button class="tag-btn" onclick="filterByTag('Auth & Terminals', this)">Auth &amp; Login</button>
-    <button class="tag-btn" onclick="filterByTag('Products & Bundles', this)">Products</button>
-    <button class="tag-btn" onclick="filterByTag('Customers & Loyalty', this)">Customers</button>
-    <button class="tag-btn" onclick="filterByTag('Sales Invoices & POS', this)">Sales Invoices</button>
-    <button class="tag-btn" onclick="filterByTag('Payments & Shifts', this)">Payments &amp; Shifts</button>
-    <button class="tag-btn" onclick="filterByTag('Expenses', this)">Expenses</button>
-    <button class="tag-btn" onclick="filterByTag('Orders & Quotations', this)">Orders &amp; Quotations</button>
-    <button class="tag-btn" onclick="filterByTag('Inventory & Stock', this)">Stock</button>
-    <button class="tag-btn" onclick="filterByTag('Master Data & Setup', this)">Master Data</button>
-    <button class="tag-btn" onclick="filterByTag('all', this)">All Endpoints</button>
+    <button class="tag-btn active" onclick="filterByTag('all', this)">All Real Endpoints</button>
+    <button class="tag-btn" onclick="filterByTag('1. Auth', this)">1. Auth (Login)</button>
+    <button class="tag-btn" onclick="filterByTag('2. Pulls (Server -> POS)', this)">2. Pulls (Server &rarr; POS)</button>
+    <button class="tag-btn" onclick="filterByTag('3. Uploads (POS -> Server)', this)">3. Uploads (POS &rarr; Server)</button>
   </nav>
 
   <!-- Swagger UI Mount -->
@@ -479,34 +486,74 @@
     }
 
     function renderContextPills(s) {
-      const pillToken = document.getElementById('pillToken');
-      const pillCompany = document.getElementById('pillCompany');
-      const pillWarehouse = document.getElementById('pillWarehouse');
-      const pillCostCenter = document.getElementById('pillCostCenter');
-      const pillCurrency = document.getElementById('pillCurrency');
       const authBtn = document.getElementById('authBtn');
-
-      if (s.tokenHeader) {
-        const preview = s.apiKey ? `token ${s.apiKey.slice(0, 8)}...:****` : 'token ****';
-        pillToken.innerHTML = `<b>Auth:</b> ${preview}`;
-        pillToken.className = 'ctx-pill ready';
-        authBtn.textContent = 'Authorized ✓';
-        authBtn.className = 'btn btn-success';
-      } else {
-        pillToken.innerHTML = `<b>Auth:</b> Run POST /login to auto-capture token`;
-        pillToken.className = 'ctx-pill';
-        authBtn.textContent = 'Authorize';
-        authBtn.className = 'btn btn-primary';
-      }
-
-      const setPill = (el, label, val) => {
+      const setPill = (id, label, val) => {
+        const el = document.getElementById(id);
+        if (!el) return;
         el.innerHTML = `<b>${label}:</b> ${val || '—'}`;
         el.className = val ? 'ctx-pill ready' : 'ctx-pill';
       };
-      setPill(pillCompany, 'company', s.company);
-      setPill(pillWarehouse, 'warehouse', s.warehouse);
-      setPill(pillCostCenter, 'cost_center', s.cost_center);
-      setPill(pillCurrency, 'currency', s.currency);
+
+      setPill('pillApiKey', 'api_key', s.apiKey);
+      setPill('pillApiSecret', 'api_secret', s.apiSecret ? (s.apiSecret.slice(0, 6) + '••••') : '');
+      setPill('pillCompany', 'server_company', s.company);
+      setPill('pillWarehouse', 'server_warehouse', s.warehouse);
+      setPill('pillCostCenter', 'server_cost_center', s.cost_center);
+      setPill('pillCurrency', 'server_company_currency', s.currency);
+      setPill('pillCustomer', 'server_default_customer', s.default_customer);
+
+      if (s.tokenHeader) {
+        authBtn.textContent = 'Authorized ✓';
+        authBtn.className = 'btn btn-success';
+      } else {
+        authBtn.textContent = 'Authorize';
+        authBtn.className = 'btn btn-primary';
+      }
+    }
+
+    async function runQuickLogin() {
+      const usr = (document.getElementById('quickUsr').value || '').trim();
+      const pwd = (document.getElementById('quickPwd').value || '').trim();
+      const st = document.getElementById('quickLoginStatus');
+      const btn = document.getElementById('quickLoginBtn');
+      if (!usr || !pwd) {
+        st.style.color = '#f59e0b';
+        st.textContent = 'Enter username and password.';
+        return;
+      }
+
+      const targetUrl = getTargetBaseUrl() + '/api/method/saas_api.www.api.login';
+      const fetchUrl = (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost'))
+        ? (window.location.origin + '/api/proxy?url=' + encodeURIComponent(targetUrl))
+        : targetUrl;
+
+      btn.disabled = true;
+      st.style.color = '#38bdf8';
+      st.textContent = 'Logging in...';
+
+      try {
+        const resp = await fetch(fetchUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ usr, pwd, timezone: 'Africa/Harare' })
+        });
+        const text = await resp.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch {}
+        if (!resp.ok) {
+          st.style.color = '#f87171';
+          st.textContent = `HTTP ${resp.status}: ${data.message || text.slice(0, 100)}`;
+        } else {
+          captureLoginResponse(data);
+          st.style.color = '#34d399';
+          st.textContent = 'Logged in ✓ company_defaults captured!';
+        }
+      } catch (e) {
+        st.style.color = '#f87171';
+        st.textContent = 'Login failed: ' + (e.message || e);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function applyTokenToSwagger(tokenHeader) {
@@ -647,9 +694,11 @@
           if (req.url && req.url.includes('openapi.json')) return req;
 
           const targetBase = getTargetBaseUrl();
-          const defaultBase = 'https://backoffice.havano.pro';
-          if (req.url.startsWith(defaultBase)) {
-            req.url = req.url.replace(defaultBase, targetBase);
+          for (const base of ['https://erp.havano.pro', 'https://backoffice.havano.pro']) {
+            if (req.url.startsWith(base)) {
+              req.url = req.url.replace(base, targetBase);
+              break;
+            }
           }
 
           const isLogin = /\/login(\?|$)/i.test(req.url);
@@ -711,7 +760,6 @@
         onComplete: function() {
           const s = loadSession();
           if (s.tokenHeader) applyTokenToSwagger(s.tokenHeader);
-          setTimeout(function() { applyTagFilter('Frappe Core APIs'); }, 250);
         }
       });
     };

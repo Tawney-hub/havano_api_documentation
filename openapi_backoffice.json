@@ -73,8 +73,8 @@
           "content": {
             "application/json": {
               "example": {
-                "usr": "admin@company.co.zw",
-                "pwd": "YourPassword",
+                "usr": "abc4@gmail.com",
+                "pwd": "Admin@#$123",
                 "timezone": "Africa/Harare"
               }
             }
@@ -171,38 +171,6 @@
               "type": "integer",
               "default": 250
             }
-          }
-        ]
-      }
-    },
-    "/api/method/saas_api.www.api.get_users": {
-      "get": {
-        "tags": [
-          "2. Pulls (Server -> POS)"
-        ],
-        "summary": "Pull POS Users / Cashiers",
-        "description": "Called by `services/user_sync_service.py` in Backoffice (SaaS) mode.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": [
-                    {
-                      "name": "cashier@company.co.zw",
-                      "full_name": "Cashier 1",
-                      "role": "Cashier"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
           }
         ]
       }
@@ -324,101 +292,6 @@
               "type": "string",
               "default": "USD"
             }
-          }
-        ]
-      }
-    },
-    "/api/method/saas_api.www.api.get_my_product_bundles": {
-      "get": {
-        "tags": [
-          "2. Pulls (Server -> POS)"
-        ],
-        "summary": "Pull Product Bundles",
-        "description": "Called by `services/bundle_sync_service.py`. Uses `Authorization: token <api_key>:<api_secret>`.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": []
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
-          }
-        ]
-      }
-    },
-    "/api/method/saas_api.www.api.get_quotations": {
-      "get": {
-        "tags": [
-          "2. Pulls (Server -> POS)"
-        ],
-        "summary": "Pull Quotations",
-        "description": "Called by `services/quotation_sync_service.py`. Uses `Authorization: token <api_key>:<api_secret>`.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": []
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "default": 1
-            }
-          }
-        ]
-      }
-    },
-    "/api/resource/Expense%20Claim%20Type": {
-      "get": {
-        "tags": [
-          "2. Pulls (Server -> POS)"
-        ],
-        "summary": "Pull Expense Categories",
-        "description": "Called by `services/expense_sync_service.py`. Uses `Authorization: token <api_key>:<api_secret>`.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "data": [
-                    {
-                      "name": "Travel"
-                    },
-                    {
-                      "name": "Utilities"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
           }
         ]
       }
@@ -671,60 +544,6 @@
         }
       }
     },
-    "/api/resource/Sales%20Order": {
-      "post": {
-        "tags": [
-          "3. Uploads (POS -> Server)"
-        ],
-        "summary": "Upload Sales Order / Laybye",
-        "description": "Called by `services/sales_order_upload_service.py`.\n\n**Where `company_defaults` fields are inserted:**\n- `company` <- `server_company`, `set_warehouse` <- `server_warehouse`, `currency` <- `server_company_currency`",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "data": {
-                    "name": "SAL-ORD-2026-00001",
-                    "docstatus": 1
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "doctype": "Sales Order",
-                "company": "Havano",
-                "customer": "Cash Customer",
-                "transaction_date": "2026-12-11",
-                "delivery_date": "2026-12-18",
-                "currency": "USD",
-                "set_warehouse": "Main - H",
-                "docstatus": 1,
-                "items": [
-                  {
-                    "item_code": "2002",
-                    "qty": 1,
-                    "rate": 3.5,
-                    "warehouse": "Main - H"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/resource/Expense%20Claim": {
       "post": {
         "tags": [
@@ -765,53 +584,6 @@
                     "expense_date": "2026-12-11",
                     "expense_type": "Utilities",
                     "amount": 25.0
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/method/saas_api.www.api.create_quotation": {
-      "post": {
-        "tags": [
-          "3. Uploads (POS -> Server)"
-        ],
-        "summary": "Create Quotation",
-        "description": "Called by `services/quotation_sync_service.py`. Injects `company` and `currency` from `company_defaults`.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": {
-                    "name": "SAL-QTN-2026-00001"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "company": "Havano",
-                "customer": "Cash Customer",
-                "currency": "USD",
-                "items": [
-                  {
-                    "item_code": "2002",
-                    "qty": 1,
-                    "rate": 3.5
                   }
                 ]
               }

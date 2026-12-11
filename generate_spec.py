@@ -108,8 +108,8 @@ add_op(
         "- `user.default_customer` -> `server_default_customer`"
     ),
     body_examples={
-        "usr": "admin@company.co.zw",
-        "pwd": "YourPassword",
+        "usr": "abc4@gmail.com",
+        "pwd": "Admin@#$123",
         "timezone": "Africa/Harare",
     },
     resp_example={
@@ -652,6 +652,13 @@ backoffice_only_exclude = {
     "/api/method/havano_pos_integration.api.get_account",
     "/api/method/erpnext.accounts.party.get_party_account",
     "/api/resource/Sales%20Invoice?is_return=1",
+    # Strip POS-only endpoints not needed for SAP <-> Backoffice server-to-server integration
+    "/api/method/saas_api.www.api.get_users",
+    "/api/method/saas_api.www.api.get_my_product_bundles",
+    "/api/method/saas_api.www.api.get_quotations",
+    "/api/method/saas_api.www.api.create_quotation",
+    "/api/resource/Expense%20Claim%20Type",
+    "/api/resource/Sales%20Order",
 }
 
 frappe_spec = copy.deepcopy(spec)
@@ -672,7 +679,7 @@ if "/api/resource/Payment%20Entry" in backoffice_spec["paths"]:
 
 (out_dir / "openapi_frappe.json").write_text(json.dumps(frappe_spec, indent=2), encoding="utf-8")
 (out_dir / "openapi_backoffice.json").write_text(json.dumps(backoffice_spec, indent=2), encoding="utf-8")
-# Keep openapi.json synced to Frappe default for direct JSON downloads
-(out_dir / "openapi.json").write_text(json.dumps(frappe_spec, indent=2), encoding="utf-8")
+# Default openapi.json to Backoffice Server-to-Server spec
+(out_dir / "openapi.json").write_text(json.dumps(backoffice_spec, indent=2), encoding="utf-8")
 
 print(f"Generated openapi_frappe.json ({len(frappe_spec['paths'])} endpoints) and openapi_backoffice.json ({len(backoffice_spec['paths'])} endpoints)")

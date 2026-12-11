@@ -364,17 +364,18 @@
       <span>Havano POS API</span>
     </div>
 
-    <!-- 2 Clean Server Options: Frappe (Default) & Backoffice -->
+    <!-- Server Selector: Backoffice (Default, Hardcoded) & Frappe -->
     <div class="server-controls">
       <span class="server-dot" id="serverDot"></span>
       <select id="serverModeSelect" class="server-select" onchange="onModeChange()">
-        <option value="frappe" selected>Frappe / ERPNext (Default)</option>
-        <option value="backoffice">Backoffice (backoffice.havano.pro)</option>
+        <option value="backoffice" selected>Backoffice SaaS (https://backoffice.havano.pro)</option>
+        <option value="frappe">Frappe / ERPNext Site...</option>
       </select>
       <input
         type="text"
         id="frappeUrlInput"
         class="frappe-url-input"
+        style="display:none;"
         placeholder="https://your-frappe-site.com"
         value="https://erp.havano.pro"
         spellcheck="false"
@@ -386,7 +387,7 @@
       <button class="btn btn-dark" onclick="toggleSampleCode()">Sample Code</button>
       <button class="btn btn-dark" onclick="toggleMapping()">Payload Mapping</button>
       <button class="btn btn-primary" id="authBtn" onclick="openAuthModal()">Authorize</button>
-      <a href="openapi_frappe.json" id="jsonDownloadLink" download class="btn btn-dark">JSON</a>
+      <a href="openapi_backoffice.json" id="jsonDownloadLink" download class="btn btn-dark">JSON</a>
     </div>
   </header>
 
@@ -395,9 +396,9 @@
     <!-- Quick Inline Admin Login (hits POST /api/method/saas_api.www.api.login & fills company_defaults) -->
     <div class="context-row" style="padding-bottom:0.45rem; border-bottom:1px solid #1e293b;">
       <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-        <span style="color:#f8fafc; font-weight:700; font-size:0.76rem;">Admin Login:</span>
-        <input type="text" id="quickUsr" class="frappe-url-input" style="width:200px;" placeholder="admin@company.co.zw">
-        <input type="password" id="quickPwd" class="frappe-url-input" style="width:160px;" placeholder="Password">
+        <span style="color:#f8fafc; font-weight:700; font-size:0.76rem;">Backoffice Login:</span>
+        <input type="text" id="quickUsr" class="frappe-url-input" style="width:200px;" placeholder="admin@company.co.zw" value="abc4@gmail.com">
+        <input type="password" id="quickPwd" class="frappe-url-input" style="width:160px;" placeholder="Password" value="Admin@#$123">
         <button class="btn btn-primary" id="quickLoginBtn" style="padding:0.28rem 0.75rem;" onclick="runQuickLogin()">Login &amp; Capture Defaults</button>
         <span id="quickLoginStatus" style="font-size:0.74rem; color:#94a3b8;"></span>
       </div>

@@ -423,6 +423,140 @@
         ]
       }
     },
+    "/api/method/saas_api.www.api.get_sales_invoices": {
+      "get": {
+        "tags": [
+          "2. Pulls (Server -> POS)"
+        ],
+        "summary": "Pull Sales Invoices (SAP / Backoffice Integration)",
+        "description": "Tenant- and store-scoped sales invoice pull (`HavanoDesk/inventory/controllers/api.py`). Returns full invoice headers + line items + totals in one paginated call.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "sales_invoices": [
+                    {
+                      "name": "INV-0001",
+                      "posting_date": "2026-12-11",
+                      "customer": "Cash Customer",
+                      "grand_total": 10.0,
+                      "items": [
+                        {
+                          "item_code": "2002",
+                          "qty": 2,
+                          "rate": 5.0,
+                          "amount": 10.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "FrappeTokenAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 100
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "2026-12-01"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "2026-12-31"
+            }
+          },
+          {
+            "name": "customer",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invoice_name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/reports/sales-returns": {
+      "get": {
+        "tags": [
+          "2. Pulls (Server -> POS)"
+        ],
+        "summary": "Pull Credit Notes / Sales Returns (SAP / Backoffice)",
+        "description": "Fetch sales returns / credit notes from Backoffice (`HavanoDesk/inventory/controllers/api.py`).\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "returns": []
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "FrappeTokenAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date_from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "2026-12-01"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "2026-12-31"
+            }
+          }
+        ]
+      }
+    },
+    "/api/resource/Payment%20Entry": {},
     "/api/resource/Sales%20Invoice": {
       "post": {
         "tags": [

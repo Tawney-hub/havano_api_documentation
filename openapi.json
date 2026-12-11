@@ -494,6 +494,7 @@
         ]
       }
     },
+    "/api/resource/Payment%20Entry": {},
     "/api/resource/Sales%20Invoice": {
       "post": {
         "tags": [
@@ -604,64 +605,6 @@
                     "rate": 3.5,
                     "warehouse": "Main - H",
                     "cost_center": "Main - H"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/resource/Payment%20Entry": {
-      "post": {
-        "tags": [
-          "3. Uploads (POS -> Server)"
-        ],
-        "summary": "Upload Payment Entry",
-        "description": "Called by `services/payment_entry_sync_service.py` in Frappe mode after Sales Invoice is uploaded.\n\n**Where `company_defaults` fields are inserted:**\n- Header `Authorization` <- `token <api_key>:<api_secret>`\n- `company` <- `server_company`\n- `cost_center` <- `server_cost_center`",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "data": {
-                    "name": "ACC-PAY-2026-00001",
-                    "docstatus": 1
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "doctype": "Payment Entry",
-                "payment_type": "Receive",
-                "company": "Havano",
-                "cost_center": "Main - H",
-                "posting_date": "2026-12-11",
-                "mode_of_payment": "Cash USD",
-                "party_type": "Customer",
-                "party": "Cash Customer",
-                "paid_from": "Debtors - H",
-                "paid_to": "Cash USD - H",
-                "paid_amount": 7.0,
-                "received_amount": 7.0,
-                "docstatus": 1,
-                "references": [
-                  {
-                    "reference_doctype": "Sales Invoice",
-                    "reference_name": "ACC-SINV-2026-00001",
-                    "allocated_amount": 7.0
                   }
                 ]
               }

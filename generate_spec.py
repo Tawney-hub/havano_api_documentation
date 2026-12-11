@@ -363,6 +363,72 @@ add_op(
     resp_example={"data": [{"name": "Travel"}, {"name": "Utilities"}]},
 )
 
+add_op(
+    "/api/method/saas_api.www.api.get_sales_invoices",
+    "GET",
+    "2. Pulls (Server -> POS)",
+    "Pull Sales Invoices (SAP / Backoffice Integration)",
+    (
+        "Tenant- and store-scoped sales invoice pull (`HavanoDesk/inventory/controllers/api.py`). "
+        "Returns full invoice headers + line items + totals in one paginated call.\n\n"
+        "**From `company_defaults`:**\n"
+        "- Header `Authorization: token <api_key>:<api_secret>`"
+    ),
+    params=[
+        {"name": "page", "in": "query", "schema": {"type": "integer", "default": 1}},
+        {"name": "limit", "in": "query", "schema": {"type": "integer", "default": 100}},
+        {"name": "date_from", "in": "query", "schema": {"type": "string", "default": "2026-12-01"}},
+        {"name": "date_to", "in": "query", "schema": {"type": "string", "default": "2026-12-31"}},
+        {"name": "customer", "in": "query", "schema": {"type": "string"}},
+        {"name": "invoice_name", "in": "query", "schema": {"type": "string"}},
+    ],
+    resp_example={
+        "sales_invoices": [
+            {
+                "name": "INV-0001",
+                "posting_date": "2026-12-11",
+                "customer": "Cash Customer",
+                "grand_total": 10.00,
+                "items": [{"item_code": "2002", "qty": 2, "rate": 5.00, "amount": 10.00}],
+            }
+        ]
+    },
+)
+
+add_op(
+    "/api/reports/sales-returns",
+    "GET",
+    "2. Pulls (Server -> POS)",
+    "Pull Credit Notes / Sales Returns (SAP / Backoffice)",
+    (
+        "Fetch sales returns / credit notes from Backoffice (`HavanoDesk/inventory/controllers/api.py`).\n\n"
+        "**From `company_defaults`:**\n"
+        "- Header `Authorization: token <api_key>:<api_secret>`"
+    ),
+    params=[
+        {"name": "date_from", "in": "query", "schema": {"type": "string", "default": "2026-12-01"}},
+        {"name": "date_to", "in": "query", "schema": {"type": "string", "default": "2026-12-31"}},
+    ],
+    resp_example={"returns": []},
+)
+
+add_op(
+    "/api/resource/Payment%20Entry",
+    "GET",
+    "2. Pulls (Server -> POS)",
+    "Pull Payment Entries (SAP / Backoffice)",
+    (
+        "Fetch recorded payment entries from Backoffice (`HavanoDesk/inventory/controllers/api.py`).\n\n"
+        "**From `company_defaults`:**\n"
+        "- Header `Authorization: token <api_key>:<api_secret>`"
+    ),
+    params=[
+        {"name": "limit", "in": "query", "schema": {"type": "integer", "default": 100}},
+        {"name": "page", "in": "query", "schema": {"type": "integer", "default": 1}},
+    ],
+    resp_example={"data": []},
+)
+
 # =============================================================================
 # 3. UPLOADS (POS -> Server)
 # =============================================================================
@@ -576,6 +642,8 @@ frappe_only_exclude = {
     "/api/method/saas_api.www.api.get_users",
     "/api/method/saas_api.www.api.get_account",
     "/api/method/saas_api.www.api.create_invoice",
+    "/api/method/saas_api.www.api.get_sales_invoices",
+    "/api/reports/sales-returns",
 }
 backoffice_only_exclude = {
     "/api/method/havano_pos_integration.api.get_products",
@@ -584,18 +652,23 @@ backoffice_only_exclude = {
     "/api/method/havano_pos_integration.api.get_account",
     "/api/method/erpnext.accounts.party.get_party_account",
     "/api/resource/Sales%20Invoice?is_return=1",
-    "/api/resource/Payment%20Entry",
 }
 
 frappe_spec = copy.deepcopy(spec)
 frappe_spec["info"]["title"] = "Havano POS — Frappe / ERPNext API"
 frappe_spec["servers"] = [{"url": "https://erp.havano.pro", "description": "Frappe / ERPNext Server"}]
 frappe_spec["paths"] = {k: v for k, v in spec["paths"].items() if k not in frappe_only_exclude}
+# In Frappe mode, Payment Entry is POST (upload), not GET
+if "/api/resource/Payment%20Entry" in frappe_spec["paths"]:
+    frappe_spec["paths"]["/api/resource/Payment%20Entry"].pop("get", None)
 
 backoffice_spec = copy.deepcopy(spec)
 backoffice_spec["info"]["title"] = "Havano POS — Backoffice (SaaS) API"
 backoffice_spec["servers"] = [{"url": "https://backoffice.havano.pro", "description": "Havano Backoffice (SaaS)"}]
 backoffice_spec["paths"] = {k: v for k, v in spec["paths"].items() if k not in backoffice_only_exclude}
+# In Backoffice mode, Payment Entry is GET (pull for SAP), not POST (payments are bundled in Sales Invoice)
+if "/api/resource/Payment%20Entry" in backoffice_spec["paths"]:
+    backoffice_spec["paths"]["/api/resource/Payment%20Entry"].pop("post", None)
 
 (out_dir / "openapi_frappe.json").write_text(json.dumps(frappe_spec, indent=2), encoding="utf-8")
 (out_dir / "openapi_backoffice.json").write_text(json.dumps(backoffice_spec, indent=2), encoding="utf-8")

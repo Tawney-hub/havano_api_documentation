@@ -646,7 +646,8 @@ frappe_only_exclude = {
     "/api/reports/sales-returns",
 }
 backoffice_only_exclude = {
-    "/api/method/havano_pos_integration.api.get_products",
+    "/api/method/saas_api.www.api.get_my_products",        # 404 on backoffice.havano.pro; uses havano_pos_integration.api.get_products
+    "/api/method/saas_api.www.api.get_modes_of_payment",   # 404 on backoffice.havano.pro; payment methods are in saas_api.www.api.get_account
     "/api/method/havano_pos_integration.api.get_customers",
     "/api/method/havano_pos_integration.api.get_users",
     "/api/method/havano_pos_integration.api.get_account",

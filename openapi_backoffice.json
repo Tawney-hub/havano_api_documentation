@@ -82,13 +82,13 @@
         }
       }
     },
-    "/api/method/saas_api.www.api.get_my_products": {
+    "/api/method/havano_pos_integration.api.get_products": {
       "get": {
         "tags": [
           "2. Pulls (Server -> POS)"
         ],
-        "summary": "Pull Products (SaaS Backoffice Mode)",
-        "description": "Called by `services/sync_service.py` in **SaaS mode** (`https://backoffice.havano.pro`).\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
+        "summary": "Pull Products (Frappe Mode)",
+        "description": "Called by `services/sync_service.py` in **Frappe mode** every 15s.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
         "responses": {
           "200": {
             "description": "Success",
@@ -96,8 +96,17 @@
               "application/json": {
                 "example": {
                   "message": {
-                    "products": [],
-                    "total": 0
+                    "products": [
+                      {
+                        "item_code": "2002",
+                        "item_name": "Water 500ml",
+                        "standard_rate": 3.5,
+                        "stock_qty": 120,
+                        "stock_uom": "Each",
+                        "hs_code": "22011000"
+                      }
+                    ],
+                    "total": 1
                   }
                 }
               }
@@ -203,49 +212,6 @@
         "security": [
           {
             "FrappeTokenAuth": []
-          }
-        ]
-      }
-    },
-    "/api/method/saas_api.www.api.get_modes_of_payment": {
-      "get": {
-        "tags": [
-          "2. Pulls (Server -> POS)"
-        ],
-        "summary": "Pull Modes of Payment",
-        "description": "Called by `services/sync_service.py`.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`\n- Query `?company=` <- `server_company`",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": [
-                    {
-                      "name": "Cash USD",
-                      "type": "Cash",
-                      "default_account": "Cash USD - AT"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "FrappeTokenAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "company",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "default": "Havano"
-            }
           }
         ]
       }

@@ -1,14 +1,14 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Havano POS \u2014 Frappe / ERPNext API",
+    "title": "HavanoERP \u2014 Frappe / ERPNext API (SAP)",
     "version": "2.0.9",
-    "description": "Exact live endpoints used by Havano POS in Frappe mode. Step 1: Call POST /api/method/saas_api.www.api.login to capture api_key, api_secret, and company_defaults (company, warehouse, cost_center, currency). Step 2: All Pull and Upload requests automatically use Authorization: token <api_key>:<api_secret> and inject company_defaults into payloads."
+    "description": "Exact live endpoints for SAP <-> HavanoERP integration. Step 1: Call POST /api/method/saas_api.www.api.login to capture api_key, api_secret, and company_defaults (company, warehouse, cost_center, currency). Step 2: All Pull and Upload requests automatically use Authorization: token <api_key>:<api_secret> and inject company_defaults into payloads."
   },
   "servers": [
     {
       "url": "https://erp.havano.pro",
-      "description": "Frappe / ERPNext Server"
+      "description": "HavanoERP (Frappe / ERPNext)"
     }
   ],
   "components": {
@@ -27,12 +27,12 @@
       "description": "Admin login \u2014 bootstraps api_key, api_secret, and company_defaults"
     },
     {
-      "name": "2. Pulls (Server -> POS)",
-      "description": "Read/sync endpoints pulled from Frappe into local POS DB"
+      "name": "2. Pulls (HavanoERP -> SAP)",
+      "description": "Read/sync endpoints pulled from HavanoERP into SAP"
     },
     {
-      "name": "3. Uploads (POS -> Server)",
-      "description": "Write endpoints pushed from POS to Frappe"
+      "name": "3. Uploads (SAP -> HavanoERP)",
+      "description": "Write endpoints pushed from SAP to HavanoERP"
     }
   ],
   "paths": {
@@ -85,7 +85,7 @@
     "/api/method/havano_pos_integration.api.get_products": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
         "summary": "Pull Products (Frappe Mode)",
         "description": "Called by `services/sync_service.py` in **Frappe mode** every 15s.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
@@ -141,7 +141,7 @@
     "/api/method/havano_pos_integration.api.get_customers": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
         "summary": "Pull Customers (Frappe Mode)",
         "description": "Called by `services/customer_sync_service.py` in **Frappe mode**.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
@@ -194,9 +194,9 @@
     "/api/method/havano_pos_integration.api.get_users": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
-        "summary": "Pull POS Users / Cashiers",
+        "summary": "Pull HavanoERP Users",
         "description": "Called by `services/user_sync_service.py`.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
         "responses": {
           "200": {
@@ -226,7 +226,7 @@
     "/api/method/havano_pos_integration.api.get_account": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
         "summary": "Pull GL Accounts",
         "description": "Called by `services/sync_service.py`.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`",
@@ -258,7 +258,7 @@
     "/api/method/saas_api.www.api.get_modes_of_payment": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
         "summary": "Pull Modes of Payment",
         "description": "Called by `services/sync_service.py`.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`\n- Query `?company=` <- `server_company`",
@@ -301,7 +301,7 @@
     "/api/method/erpnext.setup.utils.get_exchange_rate": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
         "summary": "Pull Exchange Rate",
         "description": "Called by `services/sync_service.py` and `services/pos_upload_service.py`.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`\n- Query `to_currency` <- `server_company_currency`",
@@ -347,7 +347,7 @@
     "/api/method/erpnext.accounts.party.get_party_account": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
         "summary": "Get Customer Receivable Account",
         "description": "Called by `services/payment_entry_sync_service.py` before posting Payment Entry.\n\n**From `company_defaults`:**\n- Header `Authorization: token <api_key>:<api_secret>`\n- Query `company` <- `server_company`",
@@ -402,7 +402,7 @@
     "/api/method/saas_api.www.api.get_my_product_bundles": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
         "summary": "Pull Product Bundles",
         "description": "Called by `services/bundle_sync_service.py`. Uses `Authorization: token <api_key>:<api_secret>`.",
@@ -428,7 +428,7 @@
     "/api/method/saas_api.www.api.get_quotations": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
         "summary": "Pull Quotations",
         "description": "Called by `services/quotation_sync_service.py`. Uses `Authorization: token <api_key>:<api_secret>`.",
@@ -464,7 +464,7 @@
     "/api/resource/Expense%20Claim%20Type": {
       "get": {
         "tags": [
-          "2. Pulls (Server -> POS)"
+          "2. Pulls (HavanoERP -> SAP)"
         ],
         "summary": "Pull Expense Categories",
         "description": "Called by `services/expense_sync_service.py`. Uses `Authorization: token <api_key>:<api_secret>`.",
@@ -498,10 +498,10 @@
     "/api/resource/Sales%20Invoice": {
       "post": {
         "tags": [
-          "3. Uploads (POS -> Server)"
+          "3. Uploads (SAP -> HavanoERP)"
         ],
         "summary": "Upload Sales Invoice",
-        "description": "Called by `services/pos_upload_service.py`.\n\n**Where `company_defaults` fields are inserted in the payload:**\n- Header `Authorization` <- `token <api_key>:<api_secret>`\n- Header `Idempotency-Key` <- `pos_sale_<invoice_no>_0`\n- `company` <- `server_company`\n- `set_warehouse` & `items[].warehouse` <- `server_warehouse`\n- `cost_center` & `items[].cost_center` <- `server_cost_center`\n- `currency` <- `server_company_currency`\n- `customer` <- selected customer or `server_default_customer`",
+        "description": "Called by `services/pos_upload_service.py`.\n\n**Where `company_defaults` fields are inserted in the payload:**\n- Header `Authorization` <- `token <api_key>:<api_secret>`\n- Header `Idempotency-Key` <- `sap_sale_<invoice_no>_0`\n- `company` <- `server_company`\n- `set_warehouse` & `items[].warehouse` <- `server_warehouse`\n- `cost_center` & `items[].cost_center` <- `server_cost_center`\n- `currency` <- `server_company_currency`\n- `customer` <- selected customer or `server_default_customer`",
         "responses": {
           "200": {
             "description": "Success",
@@ -557,7 +557,7 @@
     "/api/resource/Sales%20Invoice?is_return=1": {
       "post": {
         "tags": [
-          "3. Uploads (POS -> Server)"
+          "3. Uploads (SAP -> HavanoERP)"
         ],
         "summary": "Upload Credit Note (Return)",
         "description": "Called by `services/credit_note_sync_service.py` in Frappe mode (`POST /api/resource/Sales%20Invoice` with `is_return: 1` and negative item quantities).\n\n**Where `company_defaults` fields are inserted:**\n- Header `Authorization` <- `token <api_key>:<api_secret>`\n- `company` <- `server_company`, `set_warehouse` <- `server_warehouse`, `cost_center` <- `server_cost_center`, `currency` <- `server_company_currency`",
@@ -616,7 +616,7 @@
     "/api/resource/Sales%20Order": {
       "post": {
         "tags": [
-          "3. Uploads (POS -> Server)"
+          "3. Uploads (SAP -> HavanoERP)"
         ],
         "summary": "Upload Sales Order / Laybye",
         "description": "Called by `services/sales_order_upload_service.py`.\n\n**Where `company_defaults` fields are inserted:**\n- `company` <- `server_company`, `set_warehouse` <- `server_warehouse`, `currency` <- `server_company_currency`",
@@ -670,7 +670,7 @@
     "/api/resource/Expense%20Claim": {
       "post": {
         "tags": [
-          "3. Uploads (POS -> Server)"
+          "3. Uploads (SAP -> HavanoERP)"
         ],
         "summary": "Upload Expense Claim",
         "description": "Called by `services/expense_sync_service.py`.\n\n**Where `company_defaults` fields are inserted:**\n- `company` <- `server_company`, `cost_center` <- `server_cost_center`",
@@ -718,7 +718,7 @@
     "/api/method/saas_api.www.api.create_quotation": {
       "post": {
         "tags": [
-          "3. Uploads (POS -> Server)"
+          "3. Uploads (SAP -> HavanoERP)"
         ],
         "summary": "Create Quotation",
         "description": "Called by `services/quotation_sync_service.py`. Injects `company` and `currency` from `company_defaults`.",

@@ -6,7 +6,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Havano POS API — Frappe & Backoffice</title>
+  <title>HavanoERP — SAP Integration API</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234f46e5'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
   <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.18.2/swagger-ui.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -361,15 +361,15 @@
   <header class="nav">
     <div class="brand">
       <div class="brand-icon">H</div>
-      <span>Havano POS API</span>
+      <span>HavanoERP &harr; SAP API</span>
     </div>
 
     <!-- Server Selector: Backoffice (Default, Hardcoded) & Frappe -->
     <div class="server-controls">
       <span class="server-dot" id="serverDot"></span>
       <select id="serverModeSelect" class="server-select" onchange="onModeChange()">
-        <option value="backoffice" selected>Backoffice SaaS (https://backoffice.havano.pro)</option>
-        <option value="frappe">Frappe / ERPNext Site...</option>
+        <option value="backoffice" selected>HavanoERP Backoffice (https://backoffice.havano.pro)</option>
+        <option value="frappe">HavanoERP (Frappe Site)...</option>
       </select>
       <input
         type="text"
@@ -396,7 +396,7 @@
     <!-- Quick Inline Admin Login (hits POST /api/method/saas_api.www.api.login & fills company_defaults) -->
     <div class="context-row" style="padding-bottom:0.45rem; border-bottom:1px solid #1e293b;">
       <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-        <span style="color:#f8fafc; font-weight:700; font-size:0.76rem;">Backoffice Login:</span>
+        <span style="color:#f8fafc; font-weight:700; font-size:0.76rem;">HavanoERP Login:</span>
         <input type="text" id="quickUsr" class="frappe-url-input" style="width:200px;" placeholder="admin@company.co.zw" value="abc4@gmail.com">
         <input type="password" id="quickPwd" class="frappe-url-input" style="width:160px;" placeholder="Password" value="Admin@123">
         <button class="btn btn-primary" id="quickLoginBtn" style="padding:0.28rem 0.75rem;" onclick="runQuickLogin()">Login &amp; Capture Defaults</button>
@@ -478,7 +478,7 @@
 
       <details class="code-acc">
         <summary>
-          <span>2. Pull Products &amp; Customers (Server &rarr; POS)</span>
+          <span>2. Pull Products &amp; Customers (HavanoERP &rarr; SAP)</span>
           <button class="copy-mini" onclick="event.preventDefault(); copySnippet('codePull')">Copy</button>
         </summary>
         <pre id="codePull"></pre>
@@ -506,8 +506,8 @@
   <nav class="tags-bar" id="tagNav">
     <button class="tag-btn active" onclick="filterByTag('all', this)">All Real Endpoints</button>
     <button class="tag-btn" onclick="filterByTag('1. Auth', this)">1. Auth (Login)</button>
-    <button class="tag-btn" onclick="filterByTag('2. Pulls (Server -> POS)', this)">2. Pulls (Server &rarr; POS)</button>
-    <button class="tag-btn" onclick="filterByTag('3. Uploads (POS -> Server)', this)">3. Uploads (POS &rarr; Server)</button>
+    <button class="tag-btn" onclick="filterByTag('2. Pulls (HavanoERP -> SAP)', this)">2. Pulls (HavanoERP &rarr; SAP)</button>
+    <button class="tag-btn" onclick="filterByTag('3. Uploads (SAP -> HavanoERP)', this)">3. Uploads (SAP &rarr; HavanoERP)</button>
   </nav>
 
   <!-- Swagger UI Mount -->
@@ -660,7 +660,7 @@ def pull_customers(defaults, page=1, limit=250):
     headers = {
         "Authorization":   defaults["auth_header"],
         "Content-Type":    "application/json",
-        "Idempotency-Key": f"pos_sale_{invoice_no}_0",
+        "Idempotency-Key": f"sap_sale_{invoice_no}_0",
     }
     payload = {
         "doctype":       "Sales Invoice",
@@ -765,7 +765,7 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
     headers: {
       Authorization:     defaults.authHeader,
       "Content-Type":    "application/json",
-      "Idempotency-Key": \`pos_sale_\${invoiceNo}_0\`,
+      "Idempotency-Key": \`sap_sale_\${invoiceNo}_0\`,
     },
     body: JSON.stringify({
       doctype: "Sales Invoice",

@@ -14,10 +14,10 @@ AUTH_SECURITY = [{"FrappeTokenAuth": []}]
 spec = {
     "openapi": "3.0.3",
     "info": {
-        "title": "Havano POS — Frappe / ERPNext Integration API",
+        "title": "HavanoERP — SAP Integration API",
         "version": "2.0.9",
         "description": (
-            "Exact live endpoints used by Havano POS in Frappe mode. "
+            "Exact live endpoints for SAP <-> HavanoERP integration. "
             "Step 1: Call POST /api/method/saas_api.www.api.login to capture "
             "api_key, api_secret, and company_defaults (company, warehouse, cost_center, currency). "
             "Step 2: All Pull and Upload requests automatically use Authorization: token <api_key>:<api_secret> "
@@ -25,8 +25,8 @@ spec = {
         ),
     },
     "servers": [
-        {"url": "https://erp.havano.pro", "description": "Frappe / ERPNext Server (Default)"},
-        {"url": "https://backoffice.havano.pro", "description": "Havano Backoffice (SaaS)"},
+        {"url": "https://erp.havano.pro", "description": "HavanoERP (Frappe / ERPNext)"},
+        {"url": "https://backoffice.havano.pro", "description": "HavanoERP Backoffice (SaaS)"},
     ],
     "components": {
         "securitySchemes": {
@@ -40,8 +40,8 @@ spec = {
     },
     "tags": [
         {"name": "1. Auth", "description": "Admin login — bootstraps api_key, api_secret, and company_defaults"},
-        {"name": "2. Pulls (Server -> POS)", "description": "Read/sync endpoints pulled from Frappe into local POS DB"},
-        {"name": "3. Uploads (POS -> Server)", "description": "Write endpoints pushed from POS to Frappe"},
+        {"name": "2. Pulls (HavanoERP -> SAP)", "description": "Read/sync endpoints pulled from HavanoERP into SAP"},
+        {"name": "3. Uploads (SAP -> HavanoERP)", "description": "Write endpoints pushed from SAP to HavanoERP"},
     ],
     "paths": {},
 }
@@ -137,7 +137,7 @@ add_op(
 add_op(
     "/api/method/havano_pos_integration.api.get_products",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull Products (Frappe Mode)",
     (
         "Called by `services/sync_service.py` in **Frappe mode** every 15s.\n\n"
@@ -168,7 +168,7 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.get_my_products",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull Products (SaaS Backoffice Mode)",
     (
         "Called by `services/sync_service.py` in **SaaS mode** (`https://backoffice.havano.pro`).\n\n"
@@ -185,7 +185,7 @@ add_op(
 add_op(
     "/api/method/havano_pos_integration.api.get_customers",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull Customers (Frappe Mode)",
     (
         "Called by `services/customer_sync_service.py` in **Frappe mode**.\n\n"
@@ -213,7 +213,7 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.get_customers",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull Customers (SaaS Backoffice Mode)",
     (
         "Called by `services/customer_sync_service.py` in **SaaS mode** (`https://backoffice.havano.pro`).\n\n"
@@ -230,8 +230,8 @@ add_op(
 add_op(
     "/api/method/havano_pos_integration.api.get_users",
     "GET",
-    "2. Pulls (Server -> POS)",
-    "Pull POS Users / Cashiers",
+    "2. Pulls (HavanoERP -> SAP)",
+    "Pull HavanoERP Users",
     (
         "Called by `services/user_sync_service.py`.\n\n"
         "**From `company_defaults`:**\n"
@@ -243,8 +243,8 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.get_users",
     "GET",
-    "2. Pulls (Server -> POS)",
-    "Pull POS Users / Cashiers",
+    "2. Pulls (HavanoERP -> SAP)",
+    "Pull HavanoERP Users",
     (
         "Called by `services/user_sync_service.py` in Backoffice (SaaS) mode.\n\n"
         "**From `company_defaults`:**\n"
@@ -256,7 +256,7 @@ add_op(
 add_op(
     "/api/method/havano_pos_integration.api.get_account",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull GL Accounts",
     (
         "Called by `services/sync_service.py`.\n\n"
@@ -269,7 +269,7 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.get_account",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull GL Accounts",
     (
         "Called by `services/sync_service.py` in Backoffice (SaaS) mode.\n\n"
@@ -282,7 +282,7 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.get_modes_of_payment",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull Modes of Payment",
     (
         "Called by `services/sync_service.py`.\n\n"
@@ -299,7 +299,7 @@ add_op(
 add_op(
     "/api/method/erpnext.setup.utils.get_exchange_rate",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull Exchange Rate",
     (
         "Called by `services/sync_service.py` and `services/pos_upload_service.py`.\n\n"
@@ -317,7 +317,7 @@ add_op(
 add_op(
     "/api/method/erpnext.accounts.party.get_party_account",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Get Customer Receivable Account",
     (
         "Called by `services/payment_entry_sync_service.py` before posting Payment Entry.\n\n"
@@ -336,7 +336,7 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.get_my_product_bundles",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull Product Bundles",
     "Called by `services/bundle_sync_service.py`. Uses `Authorization: token <api_key>:<api_secret>`.",
     resp_example={"message": []},
@@ -345,7 +345,7 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.get_quotations",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull Quotations",
     "Called by `services/quotation_sync_service.py`. Uses `Authorization: token <api_key>:<api_secret>`.",
     params=[
@@ -357,7 +357,7 @@ add_op(
 add_op(
     "/api/resource/Expense%20Claim%20Type",
     "GET",
-    "2. Pulls (Server -> POS)",
+    "2. Pulls (HavanoERP -> SAP)",
     "Pull Expense Categories",
     "Called by `services/expense_sync_service.py`. Uses `Authorization: token <api_key>:<api_secret>`.",
     resp_example={"data": [{"name": "Travel"}, {"name": "Utilities"}]},
@@ -366,8 +366,8 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.get_sales_invoices",
     "GET",
-    "2. Pulls (Server -> POS)",
-    "Pull Sales Invoices (SAP / Backoffice Integration)",
+    "2. Pulls (HavanoERP -> SAP)",
+    "Pull Sales Invoices (HavanoERP -> SAP)",
     (
         "Tenant- and store-scoped sales invoice pull (`HavanoDesk/inventory/controllers/api.py`). "
         "Returns full invoice headers + line items + totals in one paginated call.\n\n"
@@ -398,8 +398,8 @@ add_op(
 add_op(
     "/api/reports/sales-returns",
     "GET",
-    "2. Pulls (Server -> POS)",
-    "Pull Credit Notes / Sales Returns (SAP / Backoffice)",
+    "2. Pulls (HavanoERP -> SAP)",
+    "Pull Credit Notes / Sales Returns (HavanoERP -> SAP)",
     (
         "Fetch sales returns / credit notes from Backoffice (`HavanoDesk/inventory/controllers/api.py`).\n\n"
         "**From `company_defaults`:**\n"
@@ -415,8 +415,8 @@ add_op(
 add_op(
     "/api/resource/Payment%20Entry",
     "GET",
-    "2. Pulls (Server -> POS)",
-    "Pull Payment Entries (SAP / Backoffice)",
+    "2. Pulls (HavanoERP -> SAP)",
+    "Pull Payment Entries (HavanoERP -> SAP)",
     (
         "Fetch recorded payment entries from Backoffice (`HavanoDesk/inventory/controllers/api.py`).\n\n"
         "**From `company_defaults`:**\n"
@@ -435,13 +435,13 @@ add_op(
 add_op(
     "/api/resource/Sales%20Invoice",
     "POST",
-    "3. Uploads (POS -> Server)",
+    "3. Uploads (SAP -> HavanoERP)",
     "Upload Sales Invoice",
     (
         "Called by `services/pos_upload_service.py`.\n\n"
         "**Where `company_defaults` fields are inserted in the payload:**\n"
         "- Header `Authorization` <- `token <api_key>:<api_secret>`\n"
-        "- Header `Idempotency-Key` <- `pos_sale_<invoice_no>_0`\n"
+        "- Header `Idempotency-Key` <- `sap_sale_<invoice_no>_0`\n"
         "- `company` <- `server_company`\n"
         "- `set_warehouse` & `items[].warehouse` <- `server_warehouse`\n"
         "- `cost_center` & `items[].cost_center` <- `server_cost_center`\n"
@@ -476,7 +476,7 @@ add_op(
 add_op(
     "/api/resource/Sales%20Invoice?is_return=1",
     "POST",
-    "3. Uploads (POS -> Server)",
+    "3. Uploads (SAP -> HavanoERP)",
     "Upload Credit Note (Return)",
     (
         "Called by `services/credit_note_sync_service.py` in Frappe mode (`POST /api/resource/Sales%20Invoice` with `is_return: 1` and negative item quantities).\n\n"
@@ -512,7 +512,7 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.create_invoice",
     "POST",
-    "3. Uploads (POS -> Server)",
+    "3. Uploads (SAP -> HavanoERP)",
     "Upload Credit Note (Return)",
     (
         "Called by `services/credit_note_sync_service.py` in Backoffice (SaaS) mode.\n\n"
@@ -538,7 +538,7 @@ add_op(
 add_op(
     "/api/resource/Payment%20Entry",
     "POST",
-    "3. Uploads (POS -> Server)",
+    "3. Uploads (SAP -> HavanoERP)",
     "Upload Payment Entry",
     (
         "Called by `services/payment_entry_sync_service.py` in Frappe mode after Sales Invoice is uploaded.\n\n"
@@ -575,7 +575,7 @@ add_op(
 add_op(
     "/api/resource/Sales%20Order",
     "POST",
-    "3. Uploads (POS -> Server)",
+    "3. Uploads (SAP -> HavanoERP)",
     "Upload Sales Order / Laybye",
     (
         "Called by `services/sales_order_upload_service.py`.\n\n"
@@ -599,7 +599,7 @@ add_op(
 add_op(
     "/api/resource/Expense%20Claim",
     "POST",
-    "3. Uploads (POS -> Server)",
+    "3. Uploads (SAP -> HavanoERP)",
     "Upload Expense Claim",
     (
         "Called by `services/expense_sync_service.py`.\n\n"
@@ -619,7 +619,7 @@ add_op(
 add_op(
     "/api/method/saas_api.www.api.create_quotation",
     "POST",
-    "3. Uploads (POS -> Server)",
+    "3. Uploads (SAP -> HavanoERP)",
     "Create Quotation",
     "Called by `services/quotation_sync_service.py`. Injects `company` and `currency` from `company_defaults`.",
     body_examples={
@@ -663,16 +663,16 @@ backoffice_only_exclude = {
 }
 
 frappe_spec = copy.deepcopy(spec)
-frappe_spec["info"]["title"] = "Havano POS — Frappe / ERPNext API"
-frappe_spec["servers"] = [{"url": "https://erp.havano.pro", "description": "Frappe / ERPNext Server"}]
+frappe_spec["info"]["title"] = "HavanoERP — Frappe / ERPNext API (SAP)"
+frappe_spec["servers"] = [{"url": "https://erp.havano.pro", "description": "HavanoERP (Frappe / ERPNext)"}]
 frappe_spec["paths"] = {k: v for k, v in spec["paths"].items() if k not in frappe_only_exclude}
 # In Frappe mode, Payment Entry is POST (upload), not GET
 if "/api/resource/Payment%20Entry" in frappe_spec["paths"]:
     frappe_spec["paths"]["/api/resource/Payment%20Entry"].pop("get", None)
 
 backoffice_spec = copy.deepcopy(spec)
-backoffice_spec["info"]["title"] = "Havano POS — Backoffice (SaaS) API"
-backoffice_spec["servers"] = [{"url": "https://backoffice.havano.pro", "description": "Havano Backoffice (SaaS)"}]
+backoffice_spec["info"]["title"] = "HavanoERP — Backoffice (SaaS) API (SAP)"
+backoffice_spec["servers"] = [{"url": "https://backoffice.havano.pro", "description": "HavanoERP Backoffice (SaaS)"}]
 backoffice_spec["paths"] = {k: v for k, v in spec["paths"].items() if k not in backoffice_only_exclude}
 # In Backoffice mode, Payment Entry is GET (pull for SAP), not POST (payments are bundled in Sales Invoice)
 if "/api/resource/Payment%20Entry" in backoffice_spec["paths"]:

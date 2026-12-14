@@ -873,14 +873,23 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
     }
 
     function applyTokenToSwagger(tokenHeader) {
-      if (!tokenHeader || !ui || !ui.authActions || !ui.authActions.authorize) return;
-      ui.authActions.authorize({
-        FrappeTokenAuth: {
-          name: 'FrappeTokenAuth',
-          schema: { type: 'apiKey', in: 'header', name: 'Authorization' },
-          value: tokenHeader
+      if (!tokenHeader || !ui) return;
+      try {
+        if (typeof ui.preauthorizeApiKey === 'function') {
+          ui.preauthorizeApiKey('FrappeTokenAuth', tokenHeader);
         }
-      });
+      } catch {}
+      try {
+        if (ui.authActions && ui.authActions.authorize) {
+          ui.authActions.authorize({
+            FrappeTokenAuth: {
+              name: 'FrappeTokenAuth',
+              schema: { type: 'apiKey', in: 'header', name: 'Authorization' },
+              value: tokenHeader
+            }
+          });
+        }
+      } catch {}
     }
 
     function getTargetBaseUrl() {

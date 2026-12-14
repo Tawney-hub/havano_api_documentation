@@ -1070,7 +1070,7 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
             }
           }
 
-          const isLogin = /\/login(\?|$)/i.test(req.url);
+          const isLogin = /[/.]login(\?|$)/i.test(req.url);
           const s = loadSession();
           const autoInject = document.getElementById('autoInjectChk').checked;
 
@@ -1120,7 +1120,7 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
         responseInterceptor: function(res) {
           try {
             const reqUrl = decodeURIComponent(res.url || '');
-            if (/\/login(\?|$)/i.test(reqUrl) && res.status >= 200 && res.status < 300) {
+            if (/[/.]login(\?|$)/i.test(reqUrl) && res.status >= 200 && res.status < 300) {
               const payload = res.body || (res.text ? JSON.parse(res.text) : null);
               if (payload) captureLoginResponse(payload);
             }

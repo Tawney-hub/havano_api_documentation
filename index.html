@@ -941,23 +941,25 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
       const tokenStr = deepFindKey(data, ['token_string', 'tokenString']);
       const rawToken = deepFindKey(data, ['token', 'access_token', 'accessToken']);
 
-      if (tokenStr && tokenStr.includes(':')) {
+      let tokenHeader = '';
+      // In Backoffice (SaaS) mode, login returns a Base64 `token` AND a plain `email:password` `token_string`.
+      // Backoffice endpoints (like get_sales_invoices) require the Base64 `token`, NOT plain email:password!
+      if (rawToken && (!apiKey || !apiSecret) && (!tokenStr || tokenStr.includes('@'))) {
+        const cleanTok = rawToken.replace(/^token\s+/i, '').trim();
+        apiKey = cleanTok;
+        apiSecret = '';
+        tokenHeader = `token ${cleanTok}`;
+      } else if (tokenStr && tokenStr.includes(':') && !tokenStr.includes('@')) {
         const idx = tokenStr.indexOf(':');
         apiKey = tokenStr.slice(0, idx).trim();
         apiSecret = tokenStr.slice(idx + 1).trim();
-      } else if ((!apiKey || !apiSecret) && rawToken) {
-        if (rawToken.includes(':') && !rawToken.toLowerCase().startsWith('token ')) {
-          const idx = rawToken.indexOf(':');
-          apiKey = rawToken.slice(0, idx).trim();
-          apiSecret = rawToken.slice(idx + 1).trim();
-        } else {
-          apiKey = apiKey || rawToken.replace(/^token\s+/i, '');
-        }
-      }
-
-      let tokenHeader = '';
-      if (apiKey && apiSecret) {
         tokenHeader = `token ${apiKey}:${apiSecret}`;
+      } else if (apiKey && apiSecret) {
+        tokenHeader = `token ${apiKey}:${apiSecret}`;
+      } else if (rawToken) {
+        const cleanTok = rawToken.replace(/^token\s+/i, '').trim();
+        apiKey = apiKey || cleanTok;
+        tokenHeader = `token ${cleanTok}`;
       } else if (apiKey) {
         tokenHeader = `token ${apiKey}`;
       }

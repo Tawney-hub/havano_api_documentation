@@ -663,14 +663,15 @@ def pull_customers(defaults, page=1, limit=250):
         "Idempotency-Key": f"sap_sale_{invoice_no}_0",
     }
     payload = {
-        "doctype":       "Sales Invoice",
-        "company":       defaults["company"],       # <- from company_defaults
-        "customer":      defaults["customer"],      # <- from company_defaults
-        "currency":      defaults["currency"],      # <- from company_defaults
-        "set_warehouse": defaults["warehouse"],     # <- from company_defaults
-        "cost_center":   defaults["cost_center"],   # <- from company_defaults
-        "update_stock":  1,
-        "docstatus":     1,
+        "doctype":          "Sales Invoice",
+        "reference_number": invoice_no,              # REQUIRED unique reference ID
+        "company":          defaults["company"],     # <- from company_defaults
+        "customer":         defaults["customer"],    # <- from company_defaults
+        "currency":         defaults["currency"],    # <- from company_defaults
+        "set_warehouse":    defaults["warehouse"],   # <- from company_defaults
+        "cost_center":      defaults["cost_center"], # <- from company_defaults
+        "update_stock":     1,
+        "docstatus":        1,
         "items": [
             {
                 "item_code":   it["item_code"],
@@ -769,6 +770,7 @@ async function pullCustomers(defaults, page = 1, limit = 250) {
     },
     body: JSON.stringify({
       doctype: "Sales Invoice",
+      reference_number: invoiceNo,
       company: defaults.company, customer: defaults.customer,
       currency: defaults.currency, set_warehouse: defaults.warehouse,
       cost_center: defaults.costCenter, update_stock: 1, docstatus: 1,

@@ -450,23 +450,30 @@ add_op(
     ),
     body_examples={
         "doctype": "Sales Invoice",
-        "company": "Havano",
+        "reference_number": "SAP-INV-0001",
+        "company": "Legends Xuls",
         "customer": "Cash Customer",
-        "posting_date": "2026-12-11",
+        "posting_date": "2026-12-14",
         "currency": "USD",
         "conversion_rate": 1.0,
-        "set_warehouse": "Main - H",
-        "cost_center": "Main - H",
+        "set_warehouse": "Legends Xuls",
+        "cost_center": "Legends Xuls",
         "update_stock": 1,
         "is_pos": 0,
         "docstatus": 1,
         "items": [
             {
-                "item_code": "2002",
+                "item_code": "101",
                 "qty": 2,
                 "rate": 3.50,
-                "warehouse": "Main - H",
-                "cost_center": "Main - H",
+                "warehouse": "Legends Xuls",
+                "cost_center": "Legends Xuls",
+            }
+        ],
+        "payments": [
+            {
+                "mode_of_payment": "Cash",
+                "amount": 7.00,
             }
         ],
     },
@@ -521,16 +528,17 @@ add_op(
         "- `company` <- `server_company`, `set_warehouse` <- `server_warehouse`, `cost_center` <- `server_cost_center`, `currency` <- `server_company_currency`"
     ),
     body_examples={
+        "reference_number": "SAP-CN-0001",
         "is_return": 1,
-        "return_against": "ACC-SINV-2026-00001",
-        "company": "Havano",
+        "return_against": "S2760",
+        "company": "Legends Xuls",
         "customer": "Cash Customer",
-        "posting_date": "2026-12-11",
+        "posting_date": "2026-12-14",
         "currency": "USD",
-        "set_warehouse": "Main - H",
-        "cost_center": "Main - H",
+        "set_warehouse": "Legends Xuls",
+        "cost_center": "Legends Xuls",
         "update_stock": 1,
-        "items": [{"item_code": "2002", "qty": -1, "rate": 3.50, "warehouse": "Main - H"}],
+        "items": [{"item_code": "101", "qty": -1, "rate": 3.50, "warehouse": "Legends Xuls"}],
     },
     resp_example={"message": {"name": "ACC-SINV-RET-2026-00001", "is_return": 1}},
 )
